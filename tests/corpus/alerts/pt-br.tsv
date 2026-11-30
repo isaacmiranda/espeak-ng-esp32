@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Short alerts in pt-BR, the first practical use of the component (a proposal, not a requirement): id	category	pair	text
+AL01	battery	-	Atenção: bateria fraca.
+AL02	battery	-	Bateria em dez por cento.
+AL03	battery	-	Carregamento concluído.
+AL04	connection	-	A conexão foi perdida.
+AL05	connection	-	Wi-Fi conectado.
+AL06	connection	-	Bluetooth desconectado.
+AL07	temperature	-	Atenção: temperatura alta.
+AL08	temperature	-	Temperatura de trinta e oito graus.
+AL09	temperature	-	Temperatura normalizada.
+AL10	time	-	São três e meia da tarde.
+AL11	time	-	São oito horas.
+AL12	time	-	Faltam cinco minutos.
+AL13	number	-	Você tem três novas mensagens.
+AL14	number	-	Nível de água em quarenta por cento.
+AL15	number	-	O total é de doze reais e cinquenta centavos.
+AL16	door	-	A porta está aberta.
+AL17	door	-	A porta foi fechada.
+AL18	door	-	Movimento detectado na sala.
+AL19	system	-	Sistema iniciado.
+AL20	system	-	Reiniciando o sistema.
+AL21	system	-	Atualização disponível.
+AL22	confirm	-	Comando recebido.
+AL23	confirm	-	Operação concluída com sucesso.
+AL24	confirm	-	Pronto.
+AL25	error	-	Erro: sensor não encontrado.
+AL26	error	-	Falha na comunicação.
+AL27	error	-	Memória insuficiente.
+AL28	schedule	-	Reunião em dez minutos.
+AL29	schedule	-	Hoje é terça-feira, quinze de março.
+AL30	schedule	-	Alarme programado para as seis e quinze.

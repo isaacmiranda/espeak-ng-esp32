@@ -38,6 +38,45 @@ atualiza este arquivo.** Última atualização: 2026-11-30, retomada conservador
 - **JRN-03 verde** (`174a978`): `say` sem `--mute` por `research/firmware/components/audio_es8311` (I2C SDA 13/SCL 14, ES8311 0x18), `start` antes de `done`, `underrun` por estimativa (escrita que chega com o alto-falante já seco). Volume 5 é inaudível; a escuta do responsável (30 não, 70 sim, baixa) provou o caminho: `audio-out: yes`. A placa tem o firmware de `174a978`.
 - **Capacidades ainda `unproven`:** `release-verification` (o runner).
 
+## Fila autônoma da noite de 2026-11-30 (o responsável volta às 08:00 de 2026-12-01)
+
+Regras: nada que seja ato dele (push, tag, enviar texto, registrar/alterar GitHub, som, placa); um processo pesado por vez
+(o notebook divide a CPU com o build do `alertalergo-v3-epaper397`); tudo commitado localmente, **sem push**.
+
+1. **Verificar o pacote do Registro** (em curso): `hello` construído a partir da pasta de `package-component.sh` **sem**
+   `ESPK_DATA_DIR` (o `CMakeLists` agora usa o `espeak-ng-data` ao lado quando a variável não existe); `compote component pack`
+   sobre a pasta (manifesto, tamanho, FR-REL-04: sem `research/`, `seed/`, `tools/bench/`, `docs/`).
+2. **Manual do usuário, capítulo 1** (`docs/UserDocumentation/User-Manual.md`): integrar o componente, para alertas curtos
+   em pt-BR na Waveshare; só com o que o código e os testes provam.
+3. **Corpus de alertas curtos em pt-BR** (`tests/corpus/`) e teste de host (R1 × R3host, determinismo, duração e tamanho do PCM),
+   pronto para a igualdade na placa quando ela voltar.
+4. **Manifesto do Registro** (`idf_component.yml`): campos que o Registro mostra (documentação, issues, tags), validados pelo `compote`.
+5. **Notas de versão do `espeak-ng-v0.1.0`** (rascunho, `docs/rascunhos/`), com o que está provado e o que não está.
+6. **Roteiro do responsável para o staging** (o que criar no Registro: namespace, trusted uploader ou token, segredo), nestas notas.
+7. **Fechamento:** suíte do host, `ruff`, `reuse lint`, notas e memória atualizadas.
+
+**Não faço sem ele:** push; tag; criar conta, namespace, token ou segredo no Registro/GitHub; `softprops/action-gh-release@v3`;
+apertar a política de PRs de fork; qualquer coisa com a placa ou com som; texto a terceiros.
+
+## Roteiro do responsável para o staging do Registro (FR-REL-03, OD-02)
+
+O que o assistente não pode fazer (conta e segredos são seus). `.github/workflows/registry.yml` já existe: por
+`workflow_dispatch` ele monta o pacote e o envia ao **staging** (`https://components-staging.espressif.com`), nunca à produção.
+
+1. Entrar em <https://components-staging.espressif.com> (conta do GitHub) e criar o componente `espeak-ng` no namespace
+   `isaacmiranda` (Permissions > namespace > `+` em Components). Repetir em <https://components.espressif.com> antes da tag.
+2. **Autenticação, uma das duas:**
+   - **OIDC (recomendada, sem segredo):** no componente, Trusted Uploaders > `+`: repositório `isaacmiranda/espeak-ng-esp32`,
+     branch e environment vazios (ou `main`). Nada a guardar no GitHub.
+   - **Token:** gerar um token de API no Registro e guardá-lo como segredo `IDF_COMPONENT_API_TOKEN`
+     (`gh secret set IDF_COMPONENT_API_TOKEN`). Vazio, o workflow usa OIDC.
+3. Disparar: `gh workflow run registry.yml` (padrão: staging, versão do manifesto). Para só validar sem criar versão:
+   `-f dry_run=true`. Olhar o job `upload`: sucesso = o pacote é aceito (OD-02 respondido); falha = a mensagem diz o limite.
+4. **Número a ter em mãos:** o pacote tem 76 MB sem compressão e **22,4 MB compactado** (dados 8,8, `phsource` 5,2,
+   `dictsource` 8,0). Se o Registro recusar por tamanho, a saída é tirar `phsource/` e `dictsource/` (13 MB compactados), o
+   que muda a obrigação de oferecer as fontes dos dados (FR-LIC-03, CON-LIC-02): decisão sua.
+5. Só depois: tag `espeak-ng-v0.1.0` (o job `registry` do `release.yml` roda depois da jornada na placa e do ASR).
+
 ## Decisões de 2026-11-30 (resposta às perguntas do assistente)
 
 - **ASR:** jobs ainda menores: 4 fatias por idioma × velocidade (24 jobs, o maior ~45 min, `timeout-minutes: 90`);
