@@ -105,7 +105,7 @@ Ele aceitou todas as sugestões. Viram trabalho abaixo; a FSD ainda **não** as 
 1. **Fechar a onda 1 sem ato dele:** rodar o script de lacunas (abaixo) e confirmar que só restam FR-REL-01, FR-REL-03,
    FR-REL-05 (atos dele). Conferir `reuse lint`, `ruff check`, `pytest -q tools/bench tests/host` e a suíte da placa
    (`ESPK_ARTIFACT=/tmp/fw`, silenciosa). O firmware `b3aab21` já está na placa.
-2. **(feito 2026-11-30: job `asr` no `release.yml`, `publish` depende dele; o R2 `--all --cli` já roda no `ci.yml`, chamado pelo release; falta só o primeiro run real na tag)** Preparar o job de release para rodar completo no CI: o ASR completo (`tools/asr/report.py`, 19 min por 6 clipes
+2. **(feito 2026-11-30: job `asr` no `release.yml`, `publish` depende dele; o R2 `--all --cli` já roda no `ci.yml`, chamado pelo release; o ASR está em `.github/workflows/asr.yml`, chamado pelo release e disparável à mão: depois do push, `gh workflow run asr.yml` testa o job sem tag e sem publicar; falta o primeiro run real)** Preparar o job de release para rodar completo no CI: o ASR completo (`tools/asr/report.py`, 19 min por 6 clipes
    neste notebook, então só no runner/CI) e `tools/ref/r2.py --all --cli`. Garantir que o `release.yml` os executa e
    guarda os relatórios como artefatos; escrever o teste de fatos do CI correspondente. Não rodar localmente.
 3. **Renomear a opção `CONFIG_ESPK_UCD_WRAP`** (nome histórico, agora é o `compat`) só se o responsável quiser; é mudança

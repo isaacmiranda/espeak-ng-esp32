@@ -23,29 +23,8 @@ jobs:
       # FR-DOC-02: a source that changed after the source-revision of its translation stops the release
       - run: python tools/docs/check_translations.py --release
   asr:
-    # FR-ASR-01: the full CER/WER report of the listening corpus, by the pinned whisper.cpp and model, on every tag.
-    # It takes about 19 minutes per six clips on the bench notebook, so it only runs here (never locally).
-    runs-on: ubuntu-24.04
-    timeout-minutes: 360
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install -r requirements.txt
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/espk
-          key: espk-asr-${{ hashFiles('components/espeak-ng/tools/upstream.env', 'tools/ref/pcm_script.c', 'tools/asr/pins.env') }}
-      - run: scripts/whisper-setup.sh
-      - run: python tools/asr/report.py --out asr-report.json --md asr-report.md --commit "$GITHUB_SHA"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: asr-report
-          path: |
-            asr-report.json
-            asr-report.md
-          if-no-files-found: error
+    # FR-ASR-01: the full report, in its own workflow so that it can also be run by hand, without a tag.
+    uses: ./.github/workflows/asr.yml
   release-verify:
     needs: [build, translations]
     runs-on: [self-hosted, bench-notebook]

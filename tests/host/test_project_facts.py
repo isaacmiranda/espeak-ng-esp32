@@ -223,12 +223,17 @@ def test_the_hosted_ci_runs_r2_in_a_container_with_the_pinned_package_version():
 
 def test_the_release_runs_the_full_asr_report_and_keeps_it_as_an_artifact():
     """FR-ASR-01: every tag runs the corpus through the pinned whisper.cpp; it never runs locally."""
-    jobs = _workflow("release.yml")["jobs"]
-    text = json.dumps(jobs["asr"]["steps"])
+    rel = _workflow("release.yml")["jobs"]
+    assert rel["asr"]["uses"] == "./.github/workflows/asr.yml"
+    assert "asr" in rel["publish"]["needs"], "a tag without the ASR report must not publish"
+    asr = _workflow("asr.yml")
+    assert {"workflow_call", "workflow_dispatch"} <= set(asr[True]), "it must also be runnable by hand"
+    job = asr["jobs"]["asr"]
+    assert job["runs-on"] == "ubuntu-24.04", "the ASR report does not run on the bench notebook"
+    text = json.dumps(job["steps"])
     assert "scripts/whisper-setup.sh" in text and "tools/asr/report.py" in text
     assert "asr-report" in text and "if-no-files-found" in text
-    assert "asr" in jobs["publish"]["needs"], "a tag without the ASR report must not publish"
-    assert jobs["asr"]["runs-on"] == "ubuntu-24.04", "the ASR report does not run on the bench notebook"
+    assert "publish" not in json.dumps(asr), "a hand run publishes nothing"
 
 
 def test_espk_synth_documents_the_48_kb_stack_and_the_examples_use_espk_say():
