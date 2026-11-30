@@ -110,7 +110,7 @@ Ele aceitou todas as sugestões. Viram trabalho abaixo; a FSD ainda **não** as 
    guarda os relatórios como artefatos; escrever o teste de fatos do CI correspondente. Não rodar localmente.
 3. **Renomear a opção `CONFIG_ESPK_UCD_WRAP`** (nome histórico, agora é o `compat`) só se o responsável quiser; é mudança
    de contrato (Kconfig, FSD §19, `sdkconfig.intact.defaults`, README do componente). Padrão: **não mexer**.
-4. **(feito: já dito no help do `ESPK_UCD_WRAP` em `Kconfig` e em `ORIGIN.md`; não há README do componente e não foi criado)** Documentar que o `compat` vale só para as unidades do motor (o `--wrap` antigo valia para a
+4. **(feito: help do `ESPK_UCD_WRAP`, `ORIGIN.md` e, desde 2026-11-30, `components/espeak-ng/README.md`, aprovado pelo responsável)** Documentar que o `compat` vale só para as unidades do motor (o `--wrap` antigo valia para a
    aplicação inteira; a nota sobre isso foi removida daqui).
 5. **Responsável — estudo:** preencher os `[DECIDIR]` do esqueleto do protocolo, escolher o CEP e o enquadramento
    (466/2012 ou 510/2016), definir grupos e tamanho. Depois o assistente redige TCLE e a versão final.
