@@ -5,7 +5,25 @@
 name: asr
 on:
   workflow_call:
+    inputs:
+      limit:
+        description: "items per language (empty: the whole corpus; the release always runs it whole)"
+        type: string
+        default: ""
+      speeds:
+        description: "words per minute, comma separated (empty: 140,175,220)"
+        type: string
+        default: ""
   workflow_dispatch:
+    inputs:
+      limit:
+        description: "items per language (empty: the whole corpus; the release always runs it whole)"
+        type: string
+        default: ""
+      speeds:
+        description: "words per minute, comma separated (empty: 140,175,220)"
+        type: string
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -23,7 +41,17 @@ jobs:
           path: ~/.cache/espk
           key: espk-asr-${{ hashFiles('components/espeak-ng/tools/upstream.env', 'tools/ref/pcm_script.c', 'tools/asr/pins.env') }}
       - run: scripts/whisper-setup.sh
-      - run: python tools/asr/report.py --out asr-report.json --md asr-report.md --commit "$GITHUB_SHA"
+      # Progress (done/total, elapsed, ETA) goes to stderr, flushed: the log shows where a long run is.
+      # Size a run first with a small one (limit 5, speeds 175): clips x seconds per clip, then the full corpus.
+      - name: report
+        env:
+          LIMIT: ${{ inputs.limit }}
+          SPEEDS: ${{ inputs.speeds }}
+        run: |
+          args=()
+          if [ -n "$LIMIT" ]; then args+=(--limit "$LIMIT"); fi
+          if [ -n "$SPEEDS" ]; then args+=(--speeds "$SPEEDS"); fi
+          python tools/asr/report.py --out asr-report.json --md asr-report.md --commit "$GITHUB_SHA" "${args[@]}"
       - uses: actions/upload-artifact@v4
         with:
           name: asr-report

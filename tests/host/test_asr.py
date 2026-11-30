@@ -113,3 +113,33 @@ def test_the_setup_refuses_a_model_with_another_hash(tmp_path):
                        capture_output=True, text=True)  # fmt: skip
     assert p.returncode == 1 and "FATAL: sha256 of the model" in p.stderr
     assert not (cache / "whisper" / pins["MODEL_NAME"]).exists()
+
+
+def test_whisper_runs_with_no_stdin_and_a_timeout_and_a_hang_fails_the_run(monkeypatch, tmp_path):
+    """A silent hang must not hold a CI runner: the child gets DEVNULL and a deadline."""
+    seen = {}
+
+    def fake_run(argv, **kw):
+        seen.update(kw)
+        raise subprocess.TimeoutExpired(argv, kw["timeout"])
+
+    monkeypatch.setattr(report.subprocess, "run", fake_run)
+    w = report.Whisper(Path("whisper-cli"), Path("model.bin"), timeout=7)
+    with pytest.raises(RuntimeError, match=r"exceeded 7 s on clip.wav"):
+        w.transcribe(tmp_path / "clip.wav", "pt")
+    assert seen["stdin"] is subprocess.DEVNULL and seen["timeout"] == 7
+    assert report.Whisper(Path("a"), Path("b")).timeout == report.WHISPER_TIMEOUT_S
+
+
+def test_progress_goes_to_stderr_with_count_elapsed_and_eta_and_does_not_change_the_report(work, capsys):
+    clock = iter([0.0, 10.0, 20.0, 30.0, 40.0, 50.0])
+    prog = report.Progress(4, clock=lambda: next(clock))
+    prog.tick("pt-br@175 W001")
+    prog.tick("pt-br@175 W002")
+    err = capsys.readouterr().err
+    assert "[asr] 1/4 pt-br@175 W001 elapsed=00:00:10 eta=00:00:30" in err
+    assert "[asr] 2/4 pt-br@175 W002 elapsed=00:00:20 eta=00:00:20" in err
+    with_progress = json.dumps(make(work), sort_keys=True, ensure_ascii=False)
+    out = capsys.readouterr()
+    assert out.out == "" and "transcriptions =" in out.err and "synthesising" in out.err
+    assert with_progress == json.dumps(make(work), sort_keys=True, ensure_ascii=False)

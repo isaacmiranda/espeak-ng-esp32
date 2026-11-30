@@ -18,12 +18,18 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/listening"))
 sys.path.insert(0, str(ROOT / "tools/corpus"))
+
+# A hung child must fail the run, not hold a runner for hours. One clip lasts seconds, so ten minutes is
+# generous; the setup compiles whisper.cpp and fetches the model once.
+WHISPER_TIMEOUT_S = 600
+SETUP_TIMEOUT_S = 3600
 
 CAVEAT = "estimativa por reconhecimento automático; não é medida de inteligibilidade com ouvintes"
 NORMALISATION = (
@@ -74,16 +80,41 @@ def load_corpus(path: Path) -> list[tuple[str, str, str]]:
 class Whisper:
     """The pinned whisper.cpp CLI: greedy decoding, no temperature fallback, fixed threads."""
 
-    def __init__(self, binary: Path, model: Path):
-        self.binary, self.model = binary, model
+    def __init__(self, binary: Path, model: Path, timeout: float = WHISPER_TIMEOUT_S):
+        self.binary, self.model, self.timeout = binary, model, timeout
 
     def transcribe(self, wav: Path, lang: str) -> str:
-        p = subprocess.run(
-            ["nice", "-n", "15", "ionice", "-c", "2", "-n", "7", str(self.binary), "-m", str(self.model),
-             "-l", lang, "-t", "2", "-bo", "1", "-bs", "1", "-tp", "0.0", "-nt", "-np", "-f", str(wav)],
-            capture_output=True, text=True, check=True,
-        )  # fmt: skip
+        try:
+            p = subprocess.run(
+                ["nice", "-n", "15", "ionice", "-c", "2", "-n", "7", str(self.binary), "-m", str(self.model),
+                 "-l", lang, "-t", "2", "-bo", "1", "-bs", "1", "-tp", "0.0", "-nt", "-np", "-f", str(wav)],
+                capture_output=True, text=True, check=True, stdin=subprocess.DEVNULL, timeout=self.timeout,
+            )  # fmt: skip
+        except subprocess.TimeoutExpired:
+            raise RuntimeError(f"whisper-cli exceeded {self.timeout:g} s on {wav.name}") from None
         return " ".join(p.stdout.split())
+
+
+class Progress:
+    """`done/total`, elapsed and ETA on stderr, flushed: a long run is never silent (the report is a file)."""
+
+    def __init__(self, total: int, stream=None, clock=time.monotonic):
+        self.total, self.done, self.stream, self.clock = total, 0, stream or sys.stderr, clock
+        self.start = clock()
+
+    @staticmethod
+    def _hms(seconds: float) -> str:
+        s = int(seconds)
+        return f"{s // 3600:02d}:{s % 3600 // 60:02d}:{s % 60:02d}"
+
+    def note(self, text: str) -> None:
+        print(f"[asr] {text}", file=self.stream, flush=True)
+
+    def tick(self, label: str) -> None:
+        self.done += 1
+        elapsed = self.clock() - self.start
+        eta = elapsed / self.done * (self.total - self.done)
+        self.note(f"{self.done}/{self.total} {label} elapsed={self._hms(elapsed)} eta={self._hms(eta)}")
 
 
 def synth(voice: str, speed: int, texts: list[str], directory: Path) -> list[Path]:
@@ -118,14 +149,28 @@ def summarise(rows: list[dict], keys: tuple[str, ...]) -> list[dict]:
     return out
 
 
-def evaluate(transcriber, corpora: dict[str, list[tuple[str, str, str]]], speeds, work: Path) -> list[dict]:
+def evaluate(
+    transcriber,
+    corpora: dict[str, list[tuple[str, str, str]]],
+    speeds,
+    work: Path,
+    progress: Progress | None = None,
+) -> list[dict]:
     rows = []
+    progress = progress or Progress(sum(len(i) for i in corpora.values()) * len(speeds))
+    progress.note(
+        f"{progress.total} transcriptions = "
+        + " + ".join(f"{k} {len(v)}" for k, v in corpora.items())
+        + f" items x {len(speeds)} speeds"
+    )
     for lang, items in corpora.items():
         code = WHISPER_LANG[lang]
         for speed in speeds:
+            progress.note(f"synthesising {lang}@{speed} ({len(items)} items)")
             wavs = synth(lang, speed, [t for _i, _k, t in items], work)
             for (item_id, kind, text), wav in zip(items, wavs, strict=True):
                 hyp = transcriber.transcribe(wav, code)
+                progress.tick(f"{lang}@{speed} {item_id}")
                 ce, cn, we, wn = cer_wer(text, hyp)
                 rows.append(
                     {"lang": lang, "speed": speed, "kind": kind,
@@ -213,7 +258,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--limit", type=int)
     ap.add_argument("--commit", default="unknown")
     a = ap.parse_args(argv)
-    setup = subprocess.run([str(ROOT / "scripts/whisper-setup.sh")], capture_output=True, text=True)
+    try:
+        setup = subprocess.run(
+            [str(ROOT / "scripts/whisper-setup.sh")],
+            capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=SETUP_TIMEOUT_S,
+        )  # fmt: skip
+    except subprocess.TimeoutExpired:
+        sys.exit(f"FATAL: scripts/whisper-setup.sh exceeded {SETUP_TIMEOUT_S} s")
     if setup.returncode:
         sys.exit(setup.stderr)
     binary, model = (Path(x) for x in setup.stdout.split())

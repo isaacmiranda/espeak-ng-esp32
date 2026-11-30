@@ -234,6 +234,11 @@ def test_the_release_runs_the_full_asr_report_and_keeps_it_as_an_artifact():
     assert "scripts/whisper-setup.sh" in text and "tools/asr/report.py" in text
     assert "asr-report" in text and "if-no-files-found" in text
     assert "publish" not in json.dumps(asr), "a hand run publishes nothing"
+    for trigger in ("workflow_call", "workflow_dispatch"):
+        inputs = asr[True][trigger]["inputs"]
+        assert set(inputs) == {"limit", "speeds"} and all(i["default"] == "" for i in inputs.values()), (
+            "the default is the whole corpus: the release must not run a reduced one"
+        )
 
 
 def test_espk_synth_documents_the_48_kb_stack_and_the_examples_use_espk_say():

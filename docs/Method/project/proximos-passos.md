@@ -183,6 +183,23 @@ print(sorted(r for r, _p, v in reqs if v == 'v0.1' and r not in ver))
 PY
 ```
 
+## Lições do incidente do `asr` (2026-11-30, run `46434410721`, cancelado)
+
+O primeiro run do `asr.yml` ficou ~4 h ativo, sem nenhuma saída depois do setup, e foi cancelado: o `report.py` não logava,
+e o `subprocess.run` do whisper-cli não tinha `timeout` nem `stdin`. O corpus completo (~280 pt-BR + ~80 en) x 3 velocidades
+são ~1 080 transcrições, cada uma num processo `whisper-cli` novo (recarrega o `ggml-small.bin`).
+
+- **Observabilidade:** tarefa longa loga em `stderr` com `flush=True`, `atual/total`, `elapsed` e `eta` (`Progress` no `report.py`).
+- **Subprocessos:** todo `subprocess.run` leva `stdin=subprocess.DEVNULL` e `timeout`. Feito no `report.py`; **falta**
+  `tools/ref/r1.py` e `tools/listening/samples.py` (R1, `pcm_script`), que ainda não têm.
+- **Dimensionar antes:** `idiomas x velocidades x itens`; medir primeiro com `limit=5, speeds=175` (entradas do `asr.yml`)
+  e só então o corpus completo. O `timeout-minutes` do `asr.yml` (hoje 360, sem medição) deve sair dessa medição.
+- **Integridade:** mudança de log, timeout ou desempenho preserva FR-ASR-03/04/05: determinismo, ordem dos itens,
+  normalização, metadados de `pins.env` e a ressalva. Otimizar (recarga do modelo, concorrência) só com RAM do runner
+  conferida e CER/WER idênticos.
+- **Se o completo não couber:** reduzir o corpus (decisão do responsável de 2026-11-30), declarando a redução no relatório e no
+  FR-ASR-01/02; ou dividir em jobs paralelos.
+
 ## Armadilhas já pagas
 
 - **Abrir a porta serial reiniciava a placa** (DTR baixado antes do RTS). Corrigido em `tools/bench/bench/ports.py`;
