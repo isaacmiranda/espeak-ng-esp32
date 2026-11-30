@@ -10,10 +10,13 @@ e cada **Premissa** abaixo foi escolhida por mim para você corrigir. Segue a or
 
 1. Estudo exploratório e descritivo, sem hipótese de resultado (esqueleto §1; **confirmada pelo responsável em 2026-11-30**).
 2. Sessão presencial e individual, no computador do pesquisador, com fones de ouvido e volume máximo fixado (FR-LST-10).
-3. Sem gravação de áudio do participante: só a resposta digitada ou ditada ao pesquisador e anotada.
-4. Código por participante; nenhuma tabela ligando o código à pessoa, salvo a do próprio TCLE assinado, guardado à parte.
+3. Sem gravação de áudio do participante: só a resposta digitada ou ditada ao pesquisador e anotada (**confirmada em 2026-11-30**).
+4. Código por participante; nenhuma tabela ligando o código à pessoa, salvo a do próprio TCLE assinado, guardado à parte (**confirmada**).
 5. Duração estimada de `[DECIDIR]` minutos, com pausas; sem pagamento e sem ressarcimento, salvo se o CEP exigir.
-6. Participam maiores de 18 anos, com português do Brasil como língua principal.
+6. Participam maiores de 18 anos, com português do Brasil como língua principal (proposta, `[DECIDIR]` confirmar).
+7. **Decididas em 2026-11-30:** 10 participantes por grupo (sem deficiência visual, cegos, baixa visão); a voz do eSpeak NG a
+   140, 175 e 220 ppm; triagem de audição só por autorrelato; o pesquisador responsável conduz a sessão e lê o TCLE;
+   guarda de 5 anos (confirmar com o CEP); dados anonimizados podem ser compartilhados; o texto não cita o número da resolução.
 
 ## Texto proposto
 
@@ -37,8 +40,9 @@ voz, não você.
 **Benefícios.** Não há benefício direto para você. A pesquisa pode ajudar a tornar vozes embarcadas mais úteis para
 pessoas que dependem de áudio.
 
-**Sigilo e dados (LGPD).** Suas respostas serão guardadas com um código, sem o seu nome. `[DECIDIR]` onde, por quanto
-tempo e quem acessa; `[DECIDIR]` se dados anonimizados serão compartilhados. Os resultados serão apresentados em
+**Sigilo e dados (LGPD).** Suas respostas serão guardadas com um código, sem o seu nome, por 5 anos (`[DECIDIR]` confirmar
+com o CEP), e só o pesquisador responsável terá acesso ao termo assinado, guardado à parte. Dados sem nenhuma identificação
+poderão ser compartilhados com outros pesquisadores. Não gravamos a sua voz. Os resultados serão apresentados em
 conjunto, sem identificar ninguém. Nenhum dado seu será publicado em repositório aberto de forma identificável.
 
 **Liberdade.** Você pode recusar, interromper ou retirar-se a qualquer momento, sem dar motivo e sem qualquer prejuízo.

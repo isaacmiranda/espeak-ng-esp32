@@ -22,23 +22,28 @@ de documento são os do **CEP da sua instituição**: confirme com ele antes de 
   CC BY 4.0, rotulada "português (Leipzig), não específica de pt-BR"), 50 frases semanticamente imprevisíveis
   (Benoit et al., 1996; `tools/corpus/sus.py`) e 30 frases do dia a dia.
 - Vocabulário clínico e nomes de fármacos **não** fazem parte deste estudo (FSD §1.4, fora do escopo).
-- **Condições:** `[DECIDIR]` quais vozes/ajustes comparar (padrão do eSpeak NG × ajustes de dicionário e velocidade) e se
-  há uma referência (por exemplo um sintetizador de maior qualidade) para ancorar a escala.
+- **Condições (decidido, 2026-11-30):** a voz pt-BR padrão do eSpeak NG a **140, 175 e 220 ppm**, as mesmas do ASR, para
+  comparar o ASR com ouvintes na mesma condição. **Sem sintetizador de referência.**
 - **Ordem:** quadrado latino por condição (FR-LST-02), gerado pela ferramenta; cada ouvinte recebe listas diferentes
   por condição, para espalhar o viés individual.
-- **Medidas:** palavras corretas por item (taxa de erro de palavras) e `[DECIDIR]` nota de esforço/qualidade (MOS ou
-  escala de esforço de escuta). Pontuação por dois avaliadores `[DECIDIR]` ou normalização automática com regras fixas.
+- **Medidas (decidido, 2026-11-30):** palavras corretas por item (taxa de erro de palavras) e **nota de esforço de escuta de
+  1 a 7 por bloco de frases**. Pontuação por normalização automática com as mesmas regras fixas do ASR e conferência por um
+  segundo avaliador em uma amostra `[DECIDIR]` (tamanho da amostra).
 - **Instrumento:** a ferramenta guiada de escuta (FR-LST-07..19), local, sem internet; as respostas ficam em arquivo
   sem identificação direta.
 
 ## 3. Participantes
 
 - **Grupos (decidido, 2026-11-30):** três, pequenos: ouvintes sem deficiência visual (controle); cegos; baixa visão.
-  Audição: critério de triagem `[DECIDIR]`.
-- **Tamanho** `[DECIDIR]`: número por grupo e justificativa; o desenho decidido é exploratório, sem cálculo de poder.
-- **Critérios de inclusão e exclusão** `[DECIDIR]`: idade, português do Brasil como língua principal, ausência de
-  perda auditiva autorreferida, familiaridade com leitores de tela (registrar, não excluir).
-- **Recrutamento** `[DECIDIR]`: por quais instituições ou associações; quem faz o contato. Sem contato antes da aprovação.
+  Audição: **triagem por autorrelato** (decidido), sem audiometria; o relatório diz que a audição não foi medida.
+- **Tamanho (decidido, 2026-11-30):** **10 por grupo, 30 no total**. Justificativa: estudo exploratório e descritivo, sem
+  cálculo de poder; o recrutamento de cegos e de baixa visão é o limite prático.
+- **Critérios de inclusão e exclusão:** proposta minha, `[DECIDIR]` confirmar: 18 anos ou mais; português do Brasil como
+  língua principal; sem perda auditiva conhecida e não corrigida (autorrelato); familiaridade com leitores de tela é
+  registrada, não é critério.
+- **Recrutamento (decidido, 2026-11-30):** associações de pessoas com deficiência visual (cartas de anuência) e
+  divulgação aberta para o grupo sem deficiência visual. `[DECIDIR]` quais associações. **Nenhum contato antes da
+  aprovação do CEP.**
 - **População potencialmente vulnerável:** tratar acessibilidade do consentimento (leitura em voz alta, formato
   acessível, possibilidade de assinar de outra forma) e do local.
 
@@ -48,20 +53,23 @@ de documento são os do **CEP da sua instituição**: confirme com ele antes de 
   calibração (FR-LST-10); pausas; o ouvinte pode parar a qualquer momento sem justificar.
 - **Benefício:** nenhum direto; o ganho é conhecimento sobre acessibilidade de fala embarcada em pt-BR.
 - Nenhum aparelho é aplicado ao corpo; nenhum dado de saúde é coletado além do necessário para o grupo e a triagem
-  auditiva autorreferida `[DECIDIR]`.
+  auditiva autorreferida (decidido).
 
 ## 5. Dados, privacidade e LGPD
 
-- **Nenhum dado identificável entra no git.** Respostas ficam com um código por participante; a tabela que liga o código
-  à pessoa, se existir, fica fora do repositório, com acesso restrito `[DECIDIR]` (onde, por quanto tempo).
-- Base legal e finalidade, tempo de guarda e descarte `[DECIDIR]`; compartilhamento de dados anonimizados `[DECIDIR]`.
-- Áudio das respostas: `[DECIDIR]` gravar ou só registrar texto digitado (recomendo só registrar a resposta).
+- **Nenhum dado identificável entra no git.** Respostas ficam com um código por participante; **não há tabela ligando o
+  código à pessoa**, salvo o próprio TCLE assinado, guardado à parte, fora do repositório, com acesso restrito `[DECIDIR]`
+  (onde).
+- **Decidido (2026-11-30):** **sem gravação de áudio**; a resposta é digitada pelo participante ou ditada e anotada pelo
+  pesquisador. Guarda de **5 anos**, `[DECIDIR]` confirmar o prazo com o CEP; descarte `[DECIDIR]` (como); dados anonimizados
+  podem ser compartilhados (decidido). Base legal e finalidade na LGPD `[DECIDIR]` com o encarregado da instituição.
 
 ## 6. Consentimento
 
 - TCLE com linguagem simples, versão acessível (leitor de tela e leitura em voz alta), contatos do pesquisador e do CEP,
   direito de desistir. A dispensa de TCLE, se for o caso, precisa de justificativa ao CEP.
-- `[DECIDIR]` quem conduz a sessão e quem obtém o consentimento.
+- **Decidido (2026-11-30):** o **pesquisador responsável** conduz a sessão, lê o TCLE em voz alta a quem preferir e opera a
+  ferramenta de escuta.
 
 ## 7. Análise
 
@@ -70,8 +78,11 @@ de documento são os do **CEP da sua instituição**: confirme com ele antes de 
 
 ## 8. Cronograma e pessoas
 
-- `[DECIDIR]` pesquisador responsável, orientador/instituição proponente, CEP de destino (Plataforma Brasil), prazo
-  (a aprovação costuma levar meses), local da coleta.
+- **Enquadramento ético (decidido, 2026-11-30):** o texto é redigido **sem citar o número da resolução**; o responsável
+  confirma com o CEP da instituição (466/2012 ou 510/2016) antes de submeter.
+- `[DECIDIR]` (só você sabe) pesquisador responsável e instituição proponente, orientador se houver, CEP de destino
+  (Plataforma Brasil), prazo (a aprovação costuma levar meses), local da coleta e duração prevista da sessão (medir em
+  piloto sem participantes externos).
 
 ## 9. O que o assistente pode e não pode fazer daqui
 
