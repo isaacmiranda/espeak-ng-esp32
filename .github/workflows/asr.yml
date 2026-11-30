@@ -1,7 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # FR-ASR-01: the full CER/WER report of the listening corpus, by the pinned whisper.cpp and model.
 # Called by release.yml on every tag; `workflow_dispatch` runs it by hand, without a tag and without publishing.
-# It takes about 19 minutes per six clips on the bench notebook, so it only runs here (never locally).
+# One clip takes about 38 s on a hosted runner (measured, run 46483788020), so the whole corpus
+# (280 pt-BR + 80 en items x 3 speeds = 1,080 clips, ~11 h) does not fit one job (6 h): each (language, speed)
+# is a job of its own (the longest, pt-BR, ~3 h) and tools/asr/merge.py joins the parts into the one report.
+# Never run it locally.
 name: asr
 on:
   workflow_call:
@@ -26,10 +29,18 @@ on:
         default: ""
 permissions:
   contents: read
+env:
+  SPEEDS: ${{ inputs.speeds != '' && inputs.speeds || '140,175,220' }}
 jobs:
-  asr:
+  part:
+    name: part ${{ matrix.lang }} ${{ matrix.speed }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 360
+    timeout-minutes: 300
+    strategy:
+      fail-fast: true
+      matrix:
+        lang: [pt-br, en]
+        speed: ${{ fromJSON(format('[{0}]', inputs.speeds != '' && inputs.speeds || '140,175,220')) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -42,16 +53,36 @@ jobs:
           key: espk-asr-${{ hashFiles('components/espeak-ng/tools/upstream.env', 'tools/ref/pcm_script.c', 'tools/asr/pins.env') }}
       - run: scripts/whisper-setup.sh
       # Progress (done/total, elapsed, ETA) goes to stderr, flushed: the log shows where a long run is.
-      # Size a run first with a small one (limit 5, speeds 175): clips x seconds per clip, then the full corpus.
-      - name: report
+      # Size a run first with a small one (limit 5, speeds 175): clips x seconds per clip.
+      - name: report of one language and one speed
         env:
           LIMIT: ${{ inputs.limit }}
-          SPEEDS: ${{ inputs.speeds }}
         run: |
           args=()
           if [ -n "$LIMIT" ]; then args+=(--limit "$LIMIT"); fi
-          if [ -n "$SPEEDS" ]; then args+=(--speeds "$SPEEDS"); fi
-          python tools/asr/report.py --out asr-report.json --md asr-report.md --commit "$GITHUB_SHA" "${args[@]}"
+          python tools/asr/report.py --langs "${{ matrix.lang }}" --speeds "${{ matrix.speed }}" \
+            --out "part-${{ matrix.lang }}-${{ matrix.speed }}.json" --commit "$GITHUB_SHA" "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: asr-part-${{ matrix.lang }}-${{ matrix.speed }}
+          path: part-${{ matrix.lang }}-${{ matrix.speed }}.json
+          if-no-files-found: error
+  report:
+    needs: part
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: asr-part-*
+          merge-multiple: true
+          path: parts
+      - name: join the parts into the report
+        run: python tools/asr/merge.py parts/part-*.json --speeds "$SPEEDS" --out asr-report.json --md asr-report.md
       - uses: actions/upload-artifact@v4
         with:
           name: asr-report

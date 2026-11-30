@@ -248,6 +248,12 @@ def run(transcriber, langs, auto_langs, speeds, limit, commit, work: Path) -> di
     return build_report(evaluate(transcriber, corpora, speeds, work), pins(), commit, omitted)
 
 
+def write(rep: dict, out: Path, md: Path | None) -> None:
+    out.write_text(json.dumps(rep, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    if md:
+        md.write_text(markdown(rep), encoding="utf-8")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", type=Path, required=True)
@@ -274,9 +280,7 @@ def main(argv: list[str] | None = None) -> int:
             [x for x in a.auto_langs.split(",") if x],
             [int(s) for s in a.speeds.split(",")], a.limit, a.commit, Path(tmp),
         )  # fmt: skip
-    a.out.write_text(json.dumps(rep, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
-    if a.md:
-        a.md.write_text(markdown(rep), encoding="utf-8")
+    write(rep, a.out, a.md)
     return 0
 
 

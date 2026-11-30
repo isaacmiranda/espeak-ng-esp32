@@ -228,11 +228,16 @@ def test_the_release_runs_the_full_asr_report_and_keeps_it_as_an_artifact():
     assert "asr" in rel["publish"]["needs"], "a tag without the ASR report must not publish"
     asr = _workflow("asr.yml")
     assert {"workflow_call", "workflow_dispatch"} <= set(asr[True]), "it must also be runnable by hand"
-    job = asr["jobs"]["asr"]
-    assert job["runs-on"] == "ubuntu-24.04", "the ASR report does not run on the bench notebook"
-    text = json.dumps(job["steps"])
-    assert "scripts/whisper-setup.sh" in text and "tools/asr/report.py" in text
-    assert "asr-report" in text and "if-no-files-found" in text
+    part, joined = asr["jobs"]["part"], asr["jobs"]["report"]
+    for job in (part, joined):
+        assert job["runs-on"] == "ubuntu-24.04", "the ASR report does not run on the bench notebook"
+    assert part["timeout-minutes"] <= 360, "a hosted job is capped at 6 h"
+    assert set(part["strategy"]["matrix"]) == {"lang", "speed"}, "the work is split by language and speed"
+    text = json.dumps(part["steps"])
+    assert "scripts/whisper-setup.sh" in text and "tools/asr/report.py" in text and "asr-part-" in text
+    assert joined["needs"] == "part"
+    text = json.dumps(joined["steps"])
+    assert "tools/asr/merge.py" in text and "asr-report" in text and "if-no-files-found" in text
     assert "publish" not in json.dumps(asr), "a hand run publishes nothing"
     for trigger in ("workflow_call", "workflow_dispatch"):
         inputs = asr[True][trigger]["inputs"]

@@ -197,6 +197,11 @@ são ~1 080 transcrições, cada uma num processo `whisper-cli` novo (recarrega 
 - **Integridade:** mudança de log, timeout ou desempenho preserva FR-ASR-03/04/05: determinismo, ordem dos itens,
   normalização, metadados de `pins.env` e a ressalva. Otimizar (recarga do modelo, concorrência) só com RAM do runner
   conferida e CER/WER idênticos.
+- **Medição (run `46483788020`, `limit=5 speeds=175`):** 10 clipes em 6 min 27 s, ~38 s por clipe (igual em pt-BR e en).
+  Corpus completo = (280 + 80) x 3 = 1 080 clipes = **~11,4 h**, acima das 6 h de um job. Decisão do responsável
+  (2026-11-30): **dividir em jobs paralelos** (um por idioma x velocidade, o maior ~3 h; `timeout-minutes: 300`) e
+  juntar com `tools/asr/merge.py`, que recusa partes incoerentes e dá o mesmo relatório de uma execução única (teste).
+  Falta validar a matriz no GitHub (run pequeno de novo) antes da tag.
 - **Se o completo não couber:** reduzir o corpus (decisão do responsável de 2026-11-30), declarando a redução no relatório e no
   FR-ASR-01/02; ou dividir em jobs paralelos.
 

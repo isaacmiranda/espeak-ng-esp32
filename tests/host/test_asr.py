@@ -15,6 +15,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/asr"))
+import merge  # noqa: E402
 import report  # noqa: E402
 
 
@@ -143,3 +144,47 @@ def test_progress_goes_to_stderr_with_count_elapsed_and_eta_and_does_not_change_
     out = capsys.readouterr()
     assert out.out == "" and "transcriptions =" in out.err and "synthesising" in out.err
     assert with_progress == json.dumps(make(work), sort_keys=True, ensure_ascii=False)
+
+
+def parts_of(work, commit="abc1234"):
+    """The report split as the release does it: one part per (language, speed)."""
+    corp = {
+        "pt-br": report.load_corpus(ROOT / "tests/corpus/listen/pt-br.tsv"),
+        "en": report.load_corpus(ROOT / "tests/corpus/listen/en.tsv"),
+    }
+    corp = {k: [v[0], *v[200:203], *v[-3:]] if k == "pt-br" else v[:4] for k, v in corp.items()}
+    texts = {(lang, i): t for lang, items in corp.items() for i, (_a, _b, t) in enumerate(items)}
+    out = work / "p"
+    out.mkdir(exist_ok=True)
+    return [
+        report.build_report(
+            report.evaluate(Echo(texts), {lang: corp[lang]}, (speed,), out), report.pins(), commit, {}
+        )
+        for lang in corp
+        for speed in (140, 175, 220)
+    ]
+
+
+def test_the_merged_report_is_the_one_a_single_run_writes(work):
+    """FR-ASR-04 survives the split: parts in any order merge to the single run's report, byte for byte."""
+    parts = parts_of(work)
+    single = report.build_report(
+        make(work)["items"], report.pins(), "abc1234", {}
+    )  # the same corpus in one run
+    merged = merge.merge(list(reversed(parts)), ["pt-br", "en"], [140, 175, 220])
+    dump = lambda r: json.dumps(r, sort_keys=True, ensure_ascii=False, indent=1)  # noqa: E731
+    assert dump(merged) == dump(single)
+    assert merged["by_lang_speed_kind"] == single["by_lang_speed_kind"]
+
+
+def test_the_merge_refuses_parts_that_disagree_or_do_not_cover_the_grid(work):
+    parts = parts_of(work)
+    langs, speeds = ["pt-br", "en"], [140, 175, 220]
+    with pytest.raises(ValueError, match="missing or unexpected"):
+        merge.merge(parts[:-1], langs, speeds)
+    with pytest.raises(ValueError, match="expected one"):
+        merge.merge([*parts, parts[0]], langs, speeds)
+    other = json.loads(json.dumps(parts[1]))
+    other["component_commit"] = "other"
+    with pytest.raises(ValueError, match="disagree on component_commit"):
+        merge.merge([parts[0], other, *parts[2:]], langs, speeds)
