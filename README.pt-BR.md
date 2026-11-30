@@ -1,4 +1,4 @@
-<!-- source-revision: 895987c -->
+<!-- source-revision: e3adb1e -->
 # espeak-ng-esp32
 
 *[English](README.md)*
