@@ -10,3 +10,4 @@ publicado.** Cada rascunho diz o que falta antes de sair. Revisão: Isaac Mirand
 | [`dfxpto-cyber.md`](dfxpto-cyber.md) | mensagem ao autor do porte `dfxpto-cyber/eSpeak-NG-.-Esp32` (FR-REL-05) | revisão e escolha do canal |
 | [`FSD-summary.en.md`](FSD-summary.en.md) | resumo da FSD em inglês (política de documentos públicos) | revisão |
 | [`protocolo-estudo-esqueleto.md`](protocolo-estudo-esqueleto.md) | esqueleto do protocolo do estudo de escuta para o CEP | suas decisões nos `[DECIDIR]` e o modelo do seu CEP |
+| [`tcle-rascunho.md`](tcle-rascunho.md) | rascunho do TCLE com seis premissas a corrigir | suas decisões, o modelo e o enquadramento do seu CEP |
