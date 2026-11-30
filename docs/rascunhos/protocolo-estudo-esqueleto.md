@@ -13,7 +13,8 @@ de documento são os do **CEP da sua instituição**: confirme com ele antes de 
 - **Sem hipótese de resultado.** Nenhuma afirmação de inteligibilidade existe antes deste estudo. As estimativas por
   reconhecimento automático (whisper.cpp) são rotuladas como "estimativa por reconhecimento automático; não é medida de
   inteligibilidade com ouvintes" e não substituem o estudo.
-- `[DECIDIR]` há hipóteses confirmatórias a pré-registrar (por exemplo, diferença entre grupos) ou o estudo é descritivo?
+- **Decidido pelo responsável (2026-11-30):** estudo **descritivo**, sem hipótese confirmatória e sem pré-registro de
+  diferença entre grupos.
 
 ## 2. Desenho
 
@@ -32,8 +33,9 @@ de documento são os do **CEP da sua instituição**: confirme com ele antes de 
 
 ## 3. Participantes
 
-- **Grupos** `[DECIDIR]`: ouvintes sem deficiência visual (controle); cegos; baixa visão. Audição: critério de triagem.
-- **Tamanho** `[DECIDIR]`: número por grupo e justificativa (estudo exploratório × com poder estatístico).
+- **Grupos (decidido, 2026-11-30):** três, pequenos: ouvintes sem deficiência visual (controle); cegos; baixa visão.
+  Audição: critério de triagem `[DECIDIR]`.
+- **Tamanho** `[DECIDIR]`: número por grupo e justificativa; o desenho decidido é exploratório, sem cálculo de poder.
 - **Critérios de inclusão e exclusão** `[DECIDIR]`: idade, português do Brasil como língua principal, ausência de
   perda auditiva autorreferida, familiaridade com leitores de tela (registrar, não excluir).
 - **Recrutamento** `[DECIDIR]`: por quais instituições ou associações; quem faz o contato. Sem contato antes da aprovação.

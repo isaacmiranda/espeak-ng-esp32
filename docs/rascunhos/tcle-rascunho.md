@@ -8,7 +8,7 @@ e cada **Premissa** abaixo foi escolhida por mim para você corrigir. Segue a or
 
 ## Premissas (corrija o que estiver errado)
 
-1. Estudo exploratório e descritivo, sem hipótese de resultado (esqueleto §1).
+1. Estudo exploratório e descritivo, sem hipótese de resultado (esqueleto §1; **confirmada pelo responsável em 2026-11-30**).
 2. Sessão presencial e individual, no computador do pesquisador, com fones de ouvido e volume máximo fixado (FR-LST-10).
 3. Sem gravação de áudio do participante: só a resposta digitada ou ditada ao pesquisador e anotada.
 4. Código por participante; nenhuma tabela ligando o código à pessoa, salvo a do próprio TCLE assinado, guardado à parte.

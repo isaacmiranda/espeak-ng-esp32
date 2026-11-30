@@ -22,7 +22,7 @@ atualiza este arquivo.** Última atualização: 2026-11-30, retomada conservador
 
 - **Portões abertos:** Load defined, AI harnessed, DUT ready (veredito `OPEN` em `testing/test-plan.yaml` → `gates`).
   Os de Ready for shipment e Shipped esperam o fim da onda.
-- **Testes:** 128 de 129 declarados `successful` (o resto: TC-SYN-11-heap `failed` por vazamento do upstream). Suíte da placa com o firmware sem wrap (`b3aab21`): 41 passam, 15 pulados, 1 xfail.
+- **Testes:** 130 de 131 declarados `successful` (o resto: TC-SYN-11-heap `failed` por vazamento do upstream). Suíte da placa com o firmware sem wrap (`b3aab21`): 41 passam, 15 pulados, 1 xfail.
   ainda não rodou). Suítes: `pytest -q tools/bench tests/host` (≈ 170, 3 min) e `pytest tests/target tests/bench --run-bench` (≈ 8 min).
 - **Prova central já feita (F2):** a placa produz o mesmo PCM que o upstream no host, bit a bit, em 100 de 100 itens do
   corpus de verificação, depois de redirecionar as `isw*` para o `ucd-tools` (FR-ENG-04). Sem o redirecionamento, a
@@ -37,6 +37,18 @@ atualiza este arquivo.** Última atualização: 2026-11-30, retomada conservador
 - **Marcadores e comandos de pesquisa novos (propostas minhas):** `ESPK queued id= queue_us=` (resposta do `say`), `synth <texto>` → `ESPK sync sha256=` (caminho síncrono), `taskinfo` → `stack= psram= hwm=` ou `task=none`, `cancel` → `ESPK cancel err=` só em erro. Variantes de build: `sdkconfig.intact.defaults`, `sdkconfig.sync.defaults` (`-B build-intact` / `-B build-sync`, mesmo formato do intacto).
 - **JRN-03 verde** (`174a978`): `say` sem `--mute` por `research/firmware/components/audio_es8311` (I2C SDA 13/SCL 14, ES8311 0x18), `start` antes de `done`, `underrun` por estimativa (escrita que chega com o alto-falante já seco). Volume 5 é inaudível; a escuta do responsável (30 não, 70 sim, baixa) provou o caminho: `audio-out: yes`. A placa tem o firmware de `174a978`.
 - **Capacidades ainda `unproven`:** `release-verification` (o runner).
+
+## Decisões de 2026-11-30 (resposta às perguntas do assistente)
+
+- **ASR:** jobs ainda menores: 4 fatias por idioma × velocidade (24 jobs, o maior ~45 min, `timeout-minutes: 90`);
+  `merge.py` junta; FSD 0.6.0 (FR-ASR-02: palavras curtas × longas; FR-ASR-04: relatório juntado = execução única).
+  Só runs pequenos (`limit=5 speeds=175`); o completo roda na tag.
+- **Actions em Node 24:** checkout v7, setup-python v7, cache v6, upload-artifact v7, download-artifact v8 (versões atuais,
+  Node 24 conferido no `action.yml`). **Fica de fora:** `softprops/action-gh-release@v2` (só roda na tag, não dá para
+  validar antes; a v3.0.5 usa Node 24): decisão do responsável.
+- **Estudo:** descritivo, 3 grupos pequenos (sem deficiência visual, cegos, baixa visão); tamanho e triagem seguem `[DECIDIR]`.
+- **PR do typo `udc_toupper` e mensagem ao `dfxpto-cyber`:** "sim, depois de ler"; **só com o "abra"/"envie" explícito dele**.
+- **Versão da primeira tag:** `v0.1.0`. **Runner:** só na hora da tag.
 
 ## Decisão de 2026-11-30
 

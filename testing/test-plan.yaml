@@ -1228,6 +1228,28 @@ tests:
     impl: "tests/host/test_asr.py::test_a_language_the_model_does_not_support_is_listed_as_omitted"
     status: successful
     result: {commit: 410b75d, date: 2026-11-26, run: "local pytest tests/host/test_asr.py (stand-in transcriber); real whisper.cpp v1.9.6 + small model smoke run of 3 pt-br items twice gave identical JSON (19 min for 6 clips on the notebook without AVX; the full report is the release job's)"}
+  - id: TC-ASR-07
+    title: "The parts of the sliced CI jobs merge into the report of a single run, and incoherent parts are refused"
+    shape: atomic
+    kind: standard
+    tier: host
+    wave: 1
+    verifies: [FR-ASR-04]
+    needs: []
+    impl: "tests/host/test_asr.py::test_the_merged_report_is_the_one_a_single_run_writes"
+    status: successful
+    result: {commit: 42b5b64, date: 2026-11-30, run: "local pytest tests/host/test_asr.py (stand-in transcriber, no model); the full report is the release job (sliced), validated at small scale on GitHub"}
+  - id: TC-ASR-08
+    title: "pt-BR words are also reported as short (up to 2 characters) and long"
+    shape: atomic
+    kind: standard
+    tier: host
+    wave: 1
+    verifies: [FR-ASR-02]
+    needs: []
+    impl: "tests/host/test_asr.py::test_the_report_separates_short_pt_br_words_from_long_ones"
+    status: successful
+    result: {commit: 42b5b64, date: 2026-11-30, run: "local pytest tests/host/test_asr.py (stand-in transcriber, no model); the full report is the release job (sliced), validated at small scale on GitHub"}
   - id: TC-PLT-03
     title: "The hosted CI builds hello with the pinned ESP-IDF v6.1.1"
     shape: atomic
