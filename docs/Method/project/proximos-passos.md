@@ -38,6 +38,12 @@ atualiza este arquivo.** Última atualização: 2026-11-30, retomada conservador
 - **JRN-03 verde** (`174a978`): `say` sem `--mute` por `research/firmware/components/audio_es8311` (I2C SDA 13/SCL 14, ES8311 0x18), `start` antes de `done`, `underrun` por estimativa (escrita que chega com o alto-falante já seco). Volume 5 é inaudível; a escuta do responsável (30 não, 70 sim, baixa) provou o caminho: `audio-out: yes`. A placa tem o firmware de `174a978`.
 - **Capacidades ainda `unproven`:** `release-verification` (o runner).
 
+## Decisão de 2026-11-30
+
+Fármacos e vocabulário clínico estão **fora do desenvolvimento** (resquício do projeto de origem; FSD §1.4). Não entram no
+estudo, no corpus nem nos READMEs. As frases do dia a dia com a palavra "medicine" (`tests/corpus/listen/en.tsv`) são
+frases comuns e ficam.
+
 ## Decisões tomadas pelo responsável (2026-11-27)
 
 Ele aceitou todas as sugestões. Viram trabalho abaixo; a FSD ainda **não** as absorve (primeiro item da fila).
@@ -107,7 +113,7 @@ Ele aceitou todas as sugestões. Viram trabalho abaixo; a FSD ainda **não** as 
 4. **(feito: já dito no help do `ESPK_UCD_WRAP` em `Kconfig` e em `ORIGIN.md`; não há README do componente e não foi criado)** Documentar que o `compat` vale só para as unidades do motor (o `--wrap` antigo valia para a
    aplicação inteira; a nota sobre isso foi removida daqui).
 5. **Responsável — estudo:** preencher os `[DECIDIR]` do esqueleto do protocolo, escolher o CEP e o enquadramento
-   (466/2012 ou 510/2016), definir grupos, tamanho e lista de fármacos. Depois o assistente redige TCLE e a versão final.
+   (466/2012 ou 510/2016), definir grupos e tamanho. Depois o assistente redige TCLE e a versão final.
 6. **Responsável — upstream e terceiros:** decidir sobre o PR do typo (`docs/rascunhos/upstream-1611.md`, patch de uma
    linha; verificar antes compilando uma unidade que chame `toupper`), a mensagem ao `dfxpto-cyber` e o resumo em inglês.
 7. **Responsável — antes da tag:** registrar o runner (`tools/bench/runner/register.sh`), rodar o CI completo, revisar

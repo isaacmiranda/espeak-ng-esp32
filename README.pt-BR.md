@@ -19,8 +19,7 @@ ela é inteligível para ouvintes reais.**
   ESP-IDF recente), mas **não há componente do eSpeak NG no Registro de Componentes da Espressif** nem relato
   publicado e medido dele rodando junto com Wi-Fi, BLE e tela.
 - **Não há estudo publicado de escuta de síntese de fala embarcada em português do Brasil** — nem com ouvintes que
-  enxergam, nem com ouvintes cegos ou de baixa visão, nem com nomes de fármacos. Verificação automática não é
-  inteligibilidade.
+  enxergam nem com ouvintes cegos ou de baixa visão. Verificação automática não é inteligibilidade.
 
 O levantamento que sustenta essas afirmações está em
 [`docs/Ideia/pesquisa-2026-11-26/`](docs/Ideia/pesquisa-2026-11-26/).

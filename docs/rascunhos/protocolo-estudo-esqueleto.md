@@ -9,8 +9,7 @@ de documento são os do **CEP da sua instituição**: confirme com ele antes de 
 ## 1. Pergunta e hipóteses
 
 - **Pergunta:** a fala em português do Brasil do eSpeak NG no ESP32-S3 é inteligível para ouvintes, e como isso se compara
-  entre ouvintes que enxergam e ouvintes cegos ou de baixa visão, para palavras comuns, frases sem sentido e nomes de
-  fármacos?
+  entre ouvintes que enxergam e ouvintes cegos ou de baixa visão, para palavras comuns e frases sem sentido?
 - **Sem hipótese de resultado.** Nenhuma afirmação de inteligibilidade existe antes deste estudo. As estimativas por
   reconhecimento automático (whisper.cpp) são rotuladas como "estimativa por reconhecimento automático; não é medida de
   inteligibilidade com ouvintes" e não substituem o estudo.
@@ -21,8 +20,7 @@ de documento são os do **CEP da sua instituição**: confirme com ele antes de 
 - **Material** (já no repositório, `tests/corpus/listen/pt-br.tsv`): 200 palavras (lista Leipzig `por_news_2022_10K`,
   CC BY 4.0, rotulada "português (Leipzig), não específica de pt-BR"), 50 frases semanticamente imprevisíveis
   (Benoit et al., 1996; `tools/corpus/sus.py`) e 30 frases do dia a dia.
-- `[DECIDIR]` incluir uma lista de **nomes de fármacos** (a lacuna que motiva o projeto; ver `docs/Ideia/spk-reference-drugs.md`):
-  quais, e quem valida a grafia.
+- Vocabulário clínico e nomes de fármacos **não** fazem parte deste estudo (FSD §1.4, fora do escopo).
 - **Condições:** `[DECIDIR]` quais vozes/ajustes comparar (padrão do eSpeak NG × ajustes de dicionário e velocidade) e se
   há uma referência (por exemplo um sintetizador de maior qualidade) para ancorar a escala.
 - **Ordem:** quadrado latino por condição (FR-LST-02), gerado pela ferramenta; cada ouvinte recebe listas diferentes

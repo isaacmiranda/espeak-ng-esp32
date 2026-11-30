@@ -18,7 +18,7 @@ intelligible it is to real listeners.**
   port), but there is **no eSpeak NG component in the Espressif Component Registry** and no published, measured
   account of running it next to Wi-Fi, BLE and a display.
 - There is **no published listening study of embedded text-to-speech in Brazilian Portuguese** — not with sighted
-  listeners, not with blind or low-vision listeners, not for drug names. Automated checks are not intelligibility.
+  listeners and not with blind or low-vision listeners. Automated checks are not intelligibility.
 
 The survey behind these claims is in [`docs/Ideia/pesquisa-2026-11-26/`](docs/Ideia/pesquisa-2026-11-26/) (pt-BR).
 
