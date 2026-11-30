@@ -42,5 +42,5 @@ Corpo: "`ucd_toupper` is the function declared in `ucd/ucd.h`; `udc_toupper` doe
 that includes the shim and calls `toupper()` fails to build. No unit does today."
 
 Patch (uma linha, em `src/include/compat/wctype.h`): `-#define toupper udc_toupper` / `+#define toupper ucd_toupper`.
-Verificar antes: compilar uma unidade que chame `toupper` com o shim. Só abrir o PR com o responsável. Registrar o link no
+**Verificado em 2026-11-30:** uma unidade que inclui o shim e chama `toupper()` não compila (`implicit declaration of function 'udc_toupper'; did you mean 'ucd_toupper'?`, gcc, 1.52.0). Verificar antes (feito): compilar uma unidade que chame `toupper` com o shim. Só abrir o PR com o responsável. Registrar o link no
 `components/espeak-ng/ORIGIN.md` depois que ele abrir.
