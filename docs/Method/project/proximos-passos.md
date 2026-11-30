@@ -23,7 +23,7 @@ atualiza este arquivo.** Última atualização: 2026-11-30, retomada conservador
 - **Portões abertos:** Load defined, AI harnessed, DUT ready (veredito `OPEN` em `testing/test-plan.yaml` → `gates`).
   Os de Ready for shipment e Shipped esperam o fim da onda.
 - **Testes:** 130 de 131 declarados `successful` (o resto: TC-SYN-11-heap `failed` por vazamento do upstream). Suíte da placa com o firmware sem wrap (`b3aab21`): 41 passam, 15 pulados, 1 xfail.
-  ainda não rodou). Suítes: `pytest -q tools/bench tests/host` (≈ 170, 3 min) e `pytest tests/target tests/bench --run-bench` (≈ 8 min).
+  ainda não rodou). Suítes: `pytest -q tools/bench tests/host` (≈ 200; de 5 a 30 min conforme a carga do notebook) e `pytest tests/target tests/bench --run-bench` (≈ 8 min).
 - **Prova central já feita (F2):** a placa produz o mesmo PCM que o upstream no host, bit a bit, em 100 de 100 itens do
   corpus de verificação, depois de redirecionar as `isw*` para o `ucd-tools` (FR-ENG-04). Sem o redirecionamento, a
   placa soletra as letras acentuadas (#1611).
@@ -54,6 +54,13 @@ Regras: nada que seja ato dele (push, tag, enviar texto, registrar/alterar GitHu
 5. **Notas de versão do `espeak-ng-v0.1.0`** (rascunho, `docs/rascunhos/`), com o que está provado e o que não está.
 6. **Roteiro do responsável para o staging** (o que criar no Registro: namespace, trusted uploader ou token, segredo), nestas notas.
 7. **Fechamento:** suíte do host, `ruff`, `reuse lint`, notas e memória atualizadas.
+
+**Resultado (fechado em 2026-11-30, ~23h):** 1 a 7 feitos. `pytest tools/bench tests/host`: **202 verdes**; `ruff` e `reuse lint` limpos.
+Pacote: `hello` compila a partir da pasta de `package-component.sh` sem variável de ambiente; `compote component pack`
+aceita (21,8 MB compactado, 76 MB sem compressão; sem `research/`, `seed/`, `tools/bench/`, `docs/`). Corpus de alertas:
+30 frases, build do host = R1. **3 commits locais sem push** (`af76c48`, `2dd49aa`, `9f48438`). **Não validado no GitHub:** o job
+`registry` e o `registry.yml` (precisam do push e das contas do roteiro abaixo). **Sugestão não feita** (não dá para validar
+sem push): job de CI que monta o pacote e compila o `hello` a partir dele, para proteger o caminho do Registro.
 
 **Não faço sem ele:** push; tag; criar conta, namespace, token ou segredo no Registro/GitHub; `softprops/action-gh-release@v3`;
 apertar a política de PRs de fork; qualquer coisa com a placa ou com som; texto a terceiros.
