@@ -232,7 +232,8 @@ def test_the_release_runs_the_full_asr_report_and_keeps_it_as_an_artifact():
     for job in (part, joined):
         assert job["runs-on"] == "ubuntu-24.04", "the ASR report does not run on the bench notebook"
     assert part["timeout-minutes"] <= 360, "a hosted job is capped at 6 h"
-    assert set(part["strategy"]["matrix"]) == {"lang", "speed"}, "the work is split by language and speed"
+    assert set(part["strategy"]["matrix"]) == {"lang", "speed", "slice"}, "split by language, speed and slice"
+    assert part["timeout-minutes"] <= 120, "small jobs: a hang or a slow runner must not burn hours"
     text = json.dumps(part["steps"])
     assert "scripts/whisper-setup.sh" in text and "tools/asr/report.py" in text and "asr-part-" in text
     assert joined["needs"] == "part"

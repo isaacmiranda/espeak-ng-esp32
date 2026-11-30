@@ -2,7 +2,10 @@
 """CER and WER of the synthesised listening corpus, transcribed by the pinned whisper.cpp (FSD section 9).
 
     report.py --out report.json [--md report.md] [--langs pt-br,en] [--speeds 140,175,220] [--limit N]
-              [--auto-langs de,es,fr] [--commit <sha>]
+              [--slice K/N] [--auto-langs de,es,fr] [--commit <sha>]
+
+`--slice K/N` keeps the K-th of N contiguous parts of each corpus (after --limit): the release runs each
+(language, speed) in N small jobs, and merge.py joins them into the report of a single run.
 
 The corpus is synthesised on the host (R1-equal PCM), written as WAV, transcribed, normalised and compared
 with the reference text. The report is deterministic: no date, no path, keys sorted, rows in corpus order
@@ -42,6 +45,7 @@ WHISPER_LANG = {
     "pt-br": "pt", "en": "en", "de": "de", "es": "es", "fr": "fr", "it": "it", "nl": "nl", "pl": "pl",
     "ru": "ru", "tr": "tr", "sv": "sv", "da": "da", "fi": "fi", "cs": "cs", "el": "el", "hu": "hu",
 }  # fmt: skip
+SHORT_WORD_MAX = 2  # characters: "de", "em", "do", ... the model cannot transcribe them alone (FR-ASR-02)
 ACCENT = re.compile(r"[áàâãäéèêëíìîïóòôõöúùûüçÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇ]")
 
 
@@ -181,8 +185,13 @@ def evaluate(
     return rows
 
 
+def word_length(reference: str) -> str:
+    return "short" if len(normalise(reference).replace(" ", "")) <= SHORT_WORD_MAX else "long"
+
+
 def build_report(rows: list[dict], pins: dict[str, str], commit: str, omitted: dict[str, str]) -> dict:
     pt = [r for r in rows if r["lang"] == "pt-br" and r["kind"] != "auto"]
+    words = [{**r, "length": word_length(r["reference"])} for r in pt if r["kind"] == "words"]
     return {
         "caveat": CAVEAT,
         "whisper_cpp": pins["WHISPER_TAG"],
@@ -193,6 +202,7 @@ def build_report(rows: list[dict], pins: dict[str, str], commit: str, omitted: d
         "speeds_ppm": sorted({r["speed"] for r in rows}),
         "by_lang_speed_kind": summarise(rows, ("lang", "speed", "kind")),
         "pt_br_by_condition": summarise(pt, ("speed", "condition")),
+        "pt_br_words_by_length": summarise(words, ("speed", "length")),
         "languages_omitted": omitted,
         "items": rows,
     }
@@ -214,6 +224,15 @@ def markdown(rep: dict) -> str:
     ]
     for c in rep["pt_br_by_condition"]:
         head.append(f"| {c['speed']} | {c['condition']} | {c['items']} | {c['cer']} | {c['wer']} |")
+    head += [
+        "",
+        f"pt-BR words by length (short: up to {SHORT_WORD_MAX} characters):",
+        "",
+        "| ppm | length | items | CER | WER |",
+        "|---|---|---|---|---|",
+    ]
+    for c in rep["pt_br_words_by_length"]:
+        head.append(f"| {c['speed']} | {c['length']} | {c['items']} | {c['cer']} | {c['wer']} |")
     for lang, why in rep["languages_omitted"].items():
         head.append(f"\nomitted: {lang}: {why}")
     return "\n".join(head) + "\n"
@@ -234,15 +253,25 @@ def auto_items() -> list[tuple[str, str, str]]:
     return [(f"A{n:02d}", "auto", t) for n, t in enumerate(auto_corpus.ITEMS, 1)]
 
 
-def run(transcriber, langs, auto_langs, speeds, limit, commit, work: Path) -> dict:
+def slice_of(items: list, part: tuple[int, int] | None) -> list:
+    """The K-th of N contiguous parts (1-based); the parts together are the whole list, in order."""
+    if part is None:
+        return items
+    k, n = part
+    return items[(k - 1) * len(items) // n : k * len(items) // n]
+
+
+def run(
+    transcriber, langs, auto_langs, speeds, limit, commit, work: Path, part: tuple[int, int] | None = None
+) -> dict:
     corpora = {}
     for lang in langs:
         items = load_corpus(ROOT / f"tests/corpus/listen/{lang}.tsv")
-        corpora[lang] = items[:limit] if limit else items
+        corpora[lang] = slice_of(items[:limit] if limit else items, part)
     omitted = {}
     for lang in auto_langs:
         if lang in WHISPER_LANG:
-            corpora[lang] = auto_items()
+            corpora[lang] = slice_of(auto_items(), part)
         else:
             omitted[lang] = "the Whisper model does not support this language"
     return build_report(evaluate(transcriber, corpora, speeds, work), pins(), commit, omitted)
@@ -262,8 +291,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--auto-langs", default="")
     ap.add_argument("--speeds", default=",".join(map(str, SPEEDS)))
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--slice", help="K/N: the K-th of N contiguous parts of each corpus")
     ap.add_argument("--commit", default="unknown")
     a = ap.parse_args(argv)
+    part = None
+    if a.slice:
+        k, _, n = a.slice.partition("/")
+        if not (k.isdigit() and n.isdigit() and 1 <= int(k) <= int(n)):
+            ap.error("--slice is K/N with 1 <= K <= N")
+        part = (int(k), int(n))
     try:
         setup = subprocess.run(
             [str(ROOT / "scripts/whisper-setup.sh")],
@@ -278,8 +314,10 @@ def main(argv: list[str] | None = None) -> int:
         rep = run(
             Whisper(binary, model), [x for x in a.langs.split(",") if x],
             [x for x in a.auto_langs.split(",") if x],
-            [int(s) for s in a.speeds.split(",")], a.limit, a.commit, Path(tmp),
+            [int(s) for s in a.speeds.split(",")], a.limit, a.commit, Path(tmp), part,
         )  # fmt: skip
+    if part:
+        rep["slice"] = list(part)  # only in a part: the merged report is the single run's
     write(rep, a.out, a.md)
     return 0
 

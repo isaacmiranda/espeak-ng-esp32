@@ -18,7 +18,7 @@ Duas coisas, sem compromisso:
    (memória, latência, PCM igual ao do upstream). Se preferir que o seu apareça de outra forma, ou não apareça, diga.
 2. **Achado sobre acentos.** O eSpeak NG só trata letras acentuadas pela `ucd-tools` quando `src/include/compat` está no
    caminho de inclusão; sem isso, a libc da newlib soletra as letras. Se o seu porte já cuida disso, ótimo; se não, pode
-   valer a pena conferir com "ação você".
+   valer a pena conferir com uma frase acentuada, por exemplo "ação você".
 
 Obrigado pelo trabalho, e pelo código aberto.
 

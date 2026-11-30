@@ -2,7 +2,7 @@
 
 ```yaml
 document_status: approved
-fsd_version: 0.5.0
+fsd_version: 0.6.0
 repository: https://github.com/isaacmiranda/espeak-ng-esp32
 baseline_commit: fc1d08a
 applicable_firmware_version: nenhuma (antes da Fase 3)
@@ -10,7 +10,7 @@ author: Isaac Miranda (responsável); redação assistida por IA (AI-USE.md)
 reviewers: Isaac Miranda
 approval_status: approved (Isaac Miranda, 2026-11-26)
 created: 2026-11-26
-last_updated: 2026-11-27
+last_updated: 2026-11-30
 change_history:
   - 0.1.0 (2026-11-26): primeira versão, a partir de docs/Ideia/ e do /grill-me de 2026-11-26; valores propostos aceitos pelo responsável no mesmo dia
   - 0.1.1 (2026-11-26): FR-RES-15 e FR-RES-16 usam `ESPK error code=…`, no formato do FR-LOG-01 (achado do /commission)
@@ -32,6 +32,10 @@ change_history:
   - 0.5.0 (2026-11-27): FR-ENG-04 passa do redirecionamento no link (`-Wl,--wrap`) para o `include/compat` do próprio
     upstream no caminho de inclusão do motor, como o build CMake do upstream já faz; o experimento (R3 = R1 em 100 de
     100 itens, sem nenhum `iswalpha` na imagem) está em `docs/rascunhos/upstream-1611.md`.
+  - 0.6.0 (2026-11-30): FR-ASR-02 ganha a célula de palavras curtas (até 2 caracteres) × longas no pt-BR, aceita pelo
+    responsável: o run de medição mostrou que o modelo não transcreve palavras como "de" e "em" isoladas, e o WER delas
+    não deve ser lido como defeito da fala; FR-ASR-04 admite dividir o trabalho em jobs pequenos do CI (o corpus
+    completo leva ~11 h, acima das 6 h de um job), desde que o relatório final seja o de uma execução única
 superseded_requirements: []
 open_decisions: ver open-issues.md (cada item nomeia o requisito que bloqueia)
 related_test_baseline: testing/test-plan.yaml (criado no /harness)
@@ -539,10 +543,12 @@ inteligibilidade [user].
   (R1), em 140, 175 e 220 ppm, e transcrever cada amostra com `whisper.cpp`, com a versão e o SHA-256 do modelo
   fixados (modelo `small` multilíngue).
 - **FR-ASR-02** [Must · user · v0.1] O relatório deve dar CER e WER por idioma × velocidade × tipo de corpus, e, no
-  pt-BR, também por condição (com e sem acento).
+  pt-BR, também por condição (com e sem acento) e, nas palavras, por tamanho (curtas, até 2 caracteres, e longas).
 - **FR-ASR-03** [Must · derived · v0.1] O relatório deve registrar a versão do `whisper.cpp`, o hash do modelo, o
   commit do componente e a normalização de texto aplicada antes do cálculo de CER e WER.
-- **FR-ASR-04** [Must · derived · v0.1] Com as mesmas entradas, duas execuções devem produzir o mesmo relatório.
+- **FR-ASR-04** [Must · derived · v0.1] Com as mesmas entradas, duas execuções devem produzir o mesmo relatório. O
+  CI pode dividir o trabalho em jobs pequenos (idioma × velocidade × fatia contígua do corpus), desde que o relatório
+  final seja o de uma execução única: as mesmas linhas na mesma ordem e os mesmos resumos.
 - **FR-ASR-05** [Must · user · v0.1] Todo documento que publica número do ASR deve trazer a ressalva: "estimativa por
   reconhecimento automático; não é medida de inteligibilidade com ouvintes".
 - **FR-ASR-06** [Should · user · v0.1] O relatório deve rodar também para outros idiomas da imagem que o modelo
@@ -553,9 +559,9 @@ inteligibilidade [user].
 | ID | Pré-condição · estímulo | Esperado | Não pode acontecer | Nível |
 |---|---|---|---|---|
 | FR-ASR-01 | tag no CI | transcrição por amostra × velocidade | modelo baixado sem conferência do hash | host |
-| FR-ASR-02 | transcrições | tabela com as quatro dimensões | célula vazia sem motivo registrado | host |
+| FR-ASR-02 | transcrições | tabela com as quatro dimensões e a célula curtas × longas das palavras | célula vazia sem motivo registrado | host |
 | FR-ASR-03 | relatório | campos de versão, hash, commit e normalização | campo ausente | host |
-| FR-ASR-04 | rodar duas vezes | relatórios iguais | diferença sem mudança de entrada | host |
+| FR-ASR-04 | rodar duas vezes; juntar as partes | relatórios iguais; o juntado é o de uma execução única | diferença sem mudança de entrada | host |
 | FR-ASR-05 | README, relatórios e artigos | ressalva junto do número | número sem ressalva; a palavra "inteligível" aplicada ao número | other |
 | FR-ASR-06 | idiomas suportados pelo modelo | linhas por idioma | idioma suportado omitido sem registro | host |
 

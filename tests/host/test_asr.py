@@ -146,23 +146,27 @@ def test_progress_goes_to_stderr_with_count_elapsed_and_eta_and_does_not_change_
     assert with_progress == json.dumps(make(work), sort_keys=True, ensure_ascii=False)
 
 
-def parts_of(work, commit="abc1234"):
-    """The report split as the release does it: one part per (language, speed)."""
+def parts_of(work, commit="abc1234", n=3):
+    """The report split as the release does it: one part per (language, speed, slice K/N)."""
     corp = {
         "pt-br": report.load_corpus(ROOT / "tests/corpus/listen/pt-br.tsv"),
         "en": report.load_corpus(ROOT / "tests/corpus/listen/en.tsv"),
     }
     corp = {k: [v[0], *v[200:203], *v[-3:]] if k == "pt-br" else v[:4] for k, v in corp.items()}
-    texts = {(lang, i): t for lang, items in corp.items() for i, (_a, _b, t) in enumerate(items)}
     out = work / "p"
     out.mkdir(exist_ok=True)
-    return [
-        report.build_report(
-            report.evaluate(Echo(texts), {lang: corp[lang]}, (speed,), out), report.pins(), commit, {}
-        )
-        for lang in corp
-        for speed in (140, 175, 220)
-    ]
+    parts = []
+    for lang in corp:
+        for speed in (140, 175, 220):
+            for k in range(1, n + 1):
+                items = report.slice_of(corp[lang], (k, n))
+                texts = {(lang, i): t for i, (_a, _b, t) in enumerate(items)}
+                part = report.build_report(
+                    report.evaluate(Echo(texts), {lang: items}, (speed,), out), report.pins(), commit, {}
+                )
+                part["slice"] = [k, n]
+                parts.append(part)
+    return parts
 
 
 def test_the_merged_report_is_the_one_a_single_run_writes(work):
@@ -180,11 +184,37 @@ def test_the_merged_report_is_the_one_a_single_run_writes(work):
 def test_the_merge_refuses_parts_that_disagree_or_do_not_cover_the_grid(work):
     parts = parts_of(work)
     langs, speeds = ["pt-br", "en"], [140, 175, 220]
+    cell = lambda p: (p["items"][0]["lang"], p["items"][0]["speed"])  # noqa: E731
     with pytest.raises(ValueError, match="missing or unexpected"):
+        merge.merge([p for p in parts if cell(p) != ("en", 220)], langs, speeds)
+    with pytest.raises(ValueError, match="exactly once"):
         merge.merge(parts[:-1], langs, speeds)
-    with pytest.raises(ValueError, match="expected one"):
+    with pytest.raises(ValueError, match="exactly once"):
         merge.merge([*parts, parts[0]], langs, speeds)
+    with pytest.raises(ValueError, match="exactly once"):
+        merge.merge([p for p in parts if p is not parts[1]], langs, speeds)
     other = json.loads(json.dumps(parts[1]))
     other["component_commit"] = "other"
     with pytest.raises(ValueError, match="disagree on component_commit"):
         merge.merge([parts[0], other, *parts[2:]], langs, speeds)
+
+
+def test_slices_are_contiguous_and_together_the_whole_corpus():
+    items = list(range(280))
+    for n in (1, 3, 4, 7):
+        got = [x for k in range(1, n + 1) for x in report.slice_of(items, (k, n))]
+        assert got == items
+    assert report.slice_of(items, None) == items
+    assert report.slice_of([1, 2, 3, 4, 5], (4, 4)) == [4, 5]
+
+
+def test_the_report_separates_short_pt_br_words_from_long_ones(work):
+    """FR-ASR-02: 'de' and 'em' (up to 2 characters) are a cell of their own, not read as the voice's."""
+    assert report.word_length("de") == "short" and report.word_length("Em") == "short"
+    assert report.word_length("casa") == "long"
+    rep = make(work)
+    cells = {(c["speed"], c["length"]): c for c in rep["pt_br_words_by_length"]}
+    assert set(cells) <= {(s, ln) for s in (140, 175, 220) for ln in ("short", "long")}
+    words = [r for r in rep["items"] if r["lang"] == "pt-br" and r["kind"] == "words"]
+    assert sum(c["items"] for c in cells.values()) == len(words)
+    assert "pt-BR words by length" in report.markdown(rep)

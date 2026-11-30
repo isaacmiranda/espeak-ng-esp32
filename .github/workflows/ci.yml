@@ -12,12 +12,12 @@ jobs:
   host:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.cache/espk
           key: espk-r1-${{ hashFiles('components/espeak-ng/tools/upstream.env', 'tools/ref/pcm_script.c') }}
@@ -27,14 +27,14 @@ jobs:
       - run: pytest -q tools/bench tests/host
       - name: the compiled upstream data, for the examples' builds
         run: cp -r "$(python -c "import sys; sys.path.insert(0, 'tools/ref'); import r1; print(r1.build(r1.upstream()) / 'espeak-ng-data')")" espeak-ng-data
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: espeak-data
           path: espeak-ng-data
           if-no-files-found: error
       - name: data image for the research firmware (pt-br, en)
         run: scripts/build-image.sh espeak.img
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: espeak-image
           path: espeak.img
@@ -44,8 +44,8 @@ jobs:
     runs-on: ubuntu-24.04
     container: espressif/idf:v5.5.5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: espeak-image
           path: image
@@ -57,7 +57,7 @@ jobs:
           export ESPK_IMAGE="$GITHUB_WORKSPACE/image/espeak.img"
           idf.py -C research/firmware -B build build
           scripts/package-artifact.sh build artifact
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: espk-research-firmware
           path: artifact/
@@ -71,8 +71,8 @@ jobs:
       matrix:
         chip: [esp32, esp32s2, esp32s3, esp32p4]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: espeak-data
           path: espeak-ng-data
@@ -95,13 +95,13 @@ jobs:
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y git python3 python3-venv curl cmake ninja-build gcc g++ \
             espeak-ng=$ESPEAK_PKG_VERSION libespeak-ng1=$ESPEAK_PKG_VERSION espeak-ng-data=$ESPEAK_PKG_VERSION
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: R1 against R2 over every voice, API and CLI
         run: |
           python3 -m venv .venv && . .venv/bin/activate
           pip install -r requirements.txt
           python tools/ref/r2.py --all --cli --report r2-report.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: r2-report
           path: r2-report.json
@@ -111,8 +111,8 @@ jobs:
     runs-on: ubuntu-24.04
     container: espressif/idf:v6.1.1
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: espeak-data
           path: espeak-ng-data
@@ -128,8 +128,8 @@ jobs:
     runs-on: ubuntu-24.04
     container: espressif/idf:v5.5.5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: espeak-data
           path: espeak-ng-data
