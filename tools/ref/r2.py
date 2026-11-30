@@ -19,6 +19,7 @@ import math
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -33,7 +34,11 @@ CAUSES = ROOT / "tools/ref/r2-causes.tsv"
 
 def system_package() -> str:
     p = subprocess.run(
-        ["dpkg-query", "-W", "-f=${Package} ${Version}", "espeak-ng"], capture_output=True, text=True
+        ["dpkg-query", "-W", "-f=${Package} ${Version}", "espeak-ng"],
+        capture_output=True,
+        text=True,
+        stdin=subprocess.DEVNULL,
+        timeout=r1.CALL_TIMEOUT_S,
     )
     return p.stdout.strip() or "unknown"
 
@@ -62,7 +67,10 @@ def r1_api(b: Path, voice: str, texts: list[str]) -> list[bytes] | None:
             "init en\n" + f"voice {voice}\n" + "".join(f"say {t}\n" for t in texts), encoding="utf-8"
         )
         p = subprocess.run(
-            [str(b / "pcm_script"), str(b / "espeak-ng-data"), str(script), tmp], capture_output=True
+            [str(b / "pcm_script"), str(b / "espeak-ng-data"), str(script), tmp],
+            capture_output=True,
+            stdin=subprocess.DEVNULL,
+            timeout=r1.SCRIPT_TIMEOUT_S,
         )
         if p.returncode != 0:
             return None
@@ -80,9 +88,10 @@ def r2_api(voice: str, texts: list[str]) -> list[bytes] | None:
                 voice,
                 tmp,
             ],
-            input="\n".join(texts) + "\n",
+            input="\n".join(texts) + "\n",  # the texts are the child's stdin: it ends with them
             capture_output=True,
             text=True,
+            timeout=r1.SCRIPT_TIMEOUT_S,
         )
         if p.returncode != 0:
             return None
@@ -92,8 +101,16 @@ def r2_api(voice: str, texts: list[str]) -> list[bytes] | None:
 def cli(exe: str, parent: Path, voice: str, text: str) -> tuple[bytes | None, str | None]:
     """The CLI's PCM (the WAV on stdout without its 44-byte header) and phonemes, or None where it refuses."""
     base = [exe, "--path", str(parent), "-v", voice]
-    w = subprocess.run([*base, "--stdout", text], capture_output=True)
-    f = subprocess.run([*base, "-q", "-x", text], capture_output=True, text=True)
+    w = subprocess.run(
+        [*base, "--stdout", text], capture_output=True, stdin=subprocess.DEVNULL, timeout=r1.CALL_TIMEOUT_S
+    )
+    f = subprocess.run(
+        [*base, "-q", "-x", text],
+        capture_output=True,
+        text=True,
+        stdin=subprocess.DEVNULL,
+        timeout=r1.CALL_TIMEOUT_S,
+    )
     return (
         w.stdout[44:] if w.returncode == 0 and len(w.stdout) >= 44 else None,
         f.stdout.strip() if f.returncode == 0 else None,
@@ -126,7 +143,17 @@ def compare(voice_list: list[str], texts: list[str], with_cli: bool) -> dict:
     b = r1.build(r1.upstream())
     causes = known_causes()
     rows, errors, compared = [], [], 0
-    for v in voice_list:
+    start = time.monotonic()
+    for n, v in enumerate(voice_list):
+        if n:  # progress on stderr, flushed: eight thousand processes must not be silent
+            elapsed = time.monotonic() - start
+            eta = elapsed / n * (len(voice_list) - n)
+            print(
+                f"[r2] {n}/{len(voice_list)} voices, last {voice_list[n - 1]}, "
+                f"elapsed={int(elapsed)}s eta={int(eta)}s",
+                file=sys.stderr,
+                flush=True,
+            )
         a1, a2 = r1_api(b, v, texts), r2_api(v, texts)
         if a1 is None or a2 is None:
             errors.append({"voice": v, "entry": "api", "why": "R1 refused" if a1 is None else "R2 refused"})

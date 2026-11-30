@@ -190,8 +190,9 @@ e o `subprocess.run` do whisper-cli não tinha `timeout` nem `stdin`. O corpus c
 são ~1 080 transcrições, cada uma num processo `whisper-cli` novo (recarrega o `ggml-small.bin`).
 
 - **Observabilidade:** tarefa longa loga em `stderr` com `flush=True`, `atual/total`, `elapsed` e `eta` (`Progress` no `report.py`).
-- **Subprocessos:** todo `subprocess.run` leva `stdin=subprocess.DEVNULL` e `timeout`. Feito no `report.py`; **falta**
-  `tools/ref/r1.py` e `tools/listening/samples.py` (R1, `pcm_script`), que ainda não têm.
+- **Subprocessos:** todo `subprocess.run` leva `stdin=subprocess.DEVNULL` e `timeout`. Feito em `tools/asr`,
+  `tools/ref` (R1, R2, `r3host`) e `tools/listening/samples.py`; um teste (`test_project_facts.py`) falha se um
+  `subprocess.run` de `tools/ref` ou `tools/asr` perder o `timeout` ou o `stdin`. O R2 agora loga uma linha por voz.
 - **Dimensionar antes:** `idiomas x velocidades x itens`; medir primeiro com `limit=5, speeds=175` (entradas do `asr.yml`)
   e só então o corpus completo. O `timeout-minutes` do `asr.yml` (hoje 360, sem medição) deve sair dessa medição.
 - **Integridade:** mudança de log, timeout ou desempenho preserva FR-ASR-03/04/05: determinismo, ordem dos itens,

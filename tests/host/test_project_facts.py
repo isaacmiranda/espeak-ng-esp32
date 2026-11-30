@@ -246,6 +246,26 @@ def test_the_release_runs_the_full_asr_report_and_keeps_it_as_an_artifact():
         )
 
 
+def test_every_subprocess_of_the_long_tools_has_a_timeout_and_no_inherited_stdin():
+    """A silent hang must not hold a runner: stdin DEVNULL or fed, and a timeout."""
+    import ast
+
+    bad = []
+    for path in [*(ROOT / "tools/ref").glob("*.py"), *(ROOT / "tools/asr").glob("*.py")]:
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            is_run = (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and node.func.attr == "run"
+                and getattr(node.func.value, "id", "") == "subprocess"
+            )
+            if is_run:
+                keys = {k.arg for k in node.keywords}
+                if "timeout" not in keys or not ({"stdin", "input"} & keys):
+                    bad.append(f"{path.relative_to(ROOT)}:{node.lineno}")
+    assert not bad, "subprocess.run without timeout and stdin: " + ", ".join(bad)
+
+
 def test_espk_synth_documents_the_48_kb_stack_and_the_examples_use_espk_say():
     """FR-RES-20: the header says the caller's stack must hold 48 KB; no example calls espk_synth()."""
     header = (ROOT / "components/espeak-ng/include/espk.h").read_text(encoding="utf-8")

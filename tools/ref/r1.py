@@ -30,6 +30,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ENV_FILE = ROOT / "components/espeak-ng/tools/upstream.env"
 NICE = ["nice", "-n", "15", "ionice", "-c", "2", "-n", "7"]
+# A hung child must fail the run, not hold a runner or the notebook for hours: seconds are given in generous
+# multiples of what each step really takes (the upstream build ~10 min on the notebook).
+BUILD_TIMEOUT_S = 3600
+COMPILE_TIMEOUT_S = 600
+CALL_TIMEOUT_S = 120
+SCRIPT_TIMEOUT_S = 1800
 
 
 def upstream() -> dict[str, str]:
@@ -85,9 +91,10 @@ def build(up: dict[str, str], jobs: int = 2) -> Path:
         off = ["-DUSE_MBROLA=OFF", "-DUSE_LIBSONIC=OFF", "-DUSE_LIBPCAUDIO=OFF", "-DUSE_ASYNC=OFF",
                "-DUSE_KLATT=OFF", "-DUSE_SPEECHPLAYER=OFF", "-DESPEAK_BUILD_MANPAGES=OFF"]
         subprocess.run(["cmake", "-S", str(src), "-B", str(b), "-G", "Ninja",
-                        "-DCMAKE_BUILD_TYPE=Release", *off], check=True, stdout=subprocess.DEVNULL)
-        subprocess.run([*NICE, "cmake", "--build", str(b), "-j", str(jobs)],
-                       check=True, stdout=subprocess.DEVNULL)
+                        "-DCMAKE_BUILD_TYPE=Release", *off], check=True, stdout=subprocess.DEVNULL,
+                       stdin=subprocess.DEVNULL, timeout=BUILD_TIMEOUT_S)
+        subprocess.run([*NICE, "cmake", "--build", str(b), "-j", str(jobs)], check=True,
+                       stdout=subprocess.DEVNULL, stdin=subprocess.DEVNULL, timeout=BUILD_TIMEOUT_S)
         stamp.write_text(ver + "\n")
     harness = ROOT / "tools/ref/pcm_script.c"
     want = sha256_file(harness)
@@ -95,7 +102,8 @@ def build(up: dict[str, str], jobs: int = 2) -> Path:
     if not (b / "pcm_script").exists() or not marker.exists() or marker.read_text().strip() != want:
         subprocess.run(["cc", "-O2", "-I", str(src / "src/include"), str(harness),
                         str(b / "src/libespeak-ng/libespeak-ng.a"), str(b / "src/ucd-tools/libucd.a"),
-                        "-lm", "-lpthread", "-o", str(b / "pcm_script")], check=True)
+                        "-lm", "-lpthread", "-o", str(b / "pcm_script")], check=True,
+                       stdin=subprocess.DEVNULL, timeout=COMPILE_TIMEOUT_S)
         marker.write_text(want + "\n")
     return b
 
@@ -105,7 +113,8 @@ def phonemes(b: Path, voice: str, text: str, rate: int | None) -> str:
     argv = [str(cli), "--path", str(b), "-v", voice, "-q", "-x"]
     if rate:
         argv += ["-s", str(rate)]
-    p = subprocess.run([*argv, text], capture_output=True, text=True, check=True)
+    p = subprocess.run([*argv, text], capture_output=True, text=True, check=True,
+                       stdin=subprocess.DEVNULL, timeout=CALL_TIMEOUT_S)
     return p.stdout.strip()
 
 
@@ -149,7 +158,7 @@ def run(script: str) -> list[dict]:
         sp = Path(tmp, "script.txt")
         sp.write_text(script, encoding="utf-8")
         p = subprocess.run([str(b / "pcm_script"), str(b / "espeak-ng-data"), str(sp), tmp],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=SCRIPT_TIMEOUT_S)
         if p.returncode != 0:
             sys.exit(f"FATAL: pcm_script exited {p.returncode}: {p.stderr.strip()}")
         sample_rate = int(p.stdout.strip().split("=")[1])

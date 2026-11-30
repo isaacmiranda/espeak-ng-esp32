@@ -63,7 +63,7 @@ def build(sanitize: bool = False) -> Path:
     cmd = ["cc", *flags, "-I", str(COMP / "config"), "-I", str(u / "include"), "-I", str(u / "libespeak-ng"),
            "-I", str(u / "ucd-tools/src/include"), str(HARNESS), *map(str, srcs), "-lm", "-lpthread",
            "-o", str(out)]
-    subprocess.run([*r1.NICE, *cmd], check=True)
+    subprocess.run([*r1.NICE, *cmd], check=True, stdin=subprocess.DEVNULL, timeout=r1.COMPILE_TIMEOUT_S)
     return out
 
 
@@ -77,7 +77,12 @@ def run_raw(script: bytes, sanitize: bool = False) -> tuple[subprocess.Completed
     tmp = Path(tempfile.mkdtemp(prefix="r3host-"))
     sp = tmp / "script.txt"
     sp.write_bytes(script)
-    p = subprocess.run([str(exe), str(data_dir()), str(sp), str(tmp)], capture_output=True)
+    p = subprocess.run(
+        [str(exe), str(data_dir()), str(sp), str(tmp)],
+        capture_output=True,
+        stdin=subprocess.DEVNULL,
+        timeout=r1.SCRIPT_TIMEOUT_S,
+    )
     return p, tmp
 
 
