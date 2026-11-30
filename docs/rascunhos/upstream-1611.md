@@ -34,7 +34,9 @@ Experimento concluído: PCM da placa = R1 em 100 de 100 itens com o `compat` e s
 > knows only ASCII, and accented text is spelled letter by letter. Adding that directory to the include path fixed it
 > for us with the sources unmodified.
 
-## Rascunho de PR pequeno (separado, opcional)
+## Rascunho de PR pequeno (separado, opcional): **não aberto, já corrigido no upstream**
+
+**2026-11-30:** antes de abrir, conferi o `master` do upstream: o commit `690ee601` (2026-04-23) removeu as linhas `tolower`/`toupper` do shim, então o typo só existe na tag 1.52.0 e um PR não mudaria nada. O responsável autorizou abrir; não abri por esse motivo.
 
 Título: `compat/wctype.h: fix typo udc_toupper -> ucd_toupper`
 

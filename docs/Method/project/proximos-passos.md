@@ -47,7 +47,10 @@ atualiza este arquivo.** Última atualização: 2026-11-30, retomada conservador
   Node 24 conferido no `action.yml`). **Fica de fora:** `softprops/action-gh-release@v2` (só roda na tag, não dá para
   validar antes; a v3.0.5 usa Node 24): decisão do responsável.
 - **Estudo:** descritivo, 3 grupos pequenos (sem deficiência visual, cegos, baixa visão); tamanho e triagem seguem `[DECIDIR]`.
-- **PR do typo `udc_toupper` e mensagem ao `dfxpto-cyber`:** "sim, depois de ler"; **só com o "abra"/"envie" explícito dele**.
+- **PR do typo `udc_toupper`:** autorizado ("abra"), **não aberto**: o `master` do upstream já removeu as linhas (`690ee601`,
+  2026-04-23); o typo só existe na tag 1.52.0. **Mensagem ao `dfxpto-cyber`:** autorizada ("envie") e **enviada** como
+  issue #1 no repositório dele (https://github.com/dfxpto-cyber/eSpeak-NG-.-Esp32/issues/1), com o texto corrigido (sem nome
+  inventado; o README dele já trata acentos). FR-REL-05 e FR-UPS-01 têm o ato feito; seguem sem teste no plano.
 - **Versão da primeira tag:** `v0.1.0`. **Runner:** só na hora da tag.
 
 ## Decisão de 2026-11-30

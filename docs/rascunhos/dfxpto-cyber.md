@@ -1,5 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-# Rascunho: mensagem ao autor de `dfxpto-cyber/eSpeak-NG-.-Esp32` (não enviada; FR-REL-05)
+# Mensagem ao autor de `dfxpto-cyber/eSpeak-NG-.-Esp32` (**enviada em 2026-11-30**, issue #1; FR-REL-05)
+
+**Enviada:** https://github.com/dfxpto-cyber/eSpeak-NG-.-Esp32/issues/1, com o texto abaixo corrigido: sem o nome "Domingos" (o perfil dele não tem nome público) e sem o "achado 2" como estava (o README dele já trata letras acentuadas); o texto enviado está na própria issue. O que segue é o rascunho original.
 
 Canal: issue ou discussão no repositório dele, ou o e-mail público do perfil; escolha do responsável. Texto público: nada
 de dados pessoais além do que já está no repositório.
