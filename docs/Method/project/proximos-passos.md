@@ -201,7 +201,14 @@ são ~1 080 transcrições, cada uma num processo `whisper-cli` novo (recarrega 
   Corpus completo = (280 + 80) x 3 = 1 080 clipes = **~11,4 h**, acima das 6 h de um job. Decisão do responsável
   (2026-11-30): **dividir em jobs paralelos** (um por idioma x velocidade, o maior ~3 h; `timeout-minutes: 300`) e
   juntar com `tools/asr/merge.py`, que recusa partes incoerentes e dá o mesmo relatório de uma execução única (teste).
-  Falta validar a matriz no GitHub (run pequeno de novo) antes da tag.
+  **Matriz validada** no run `46489233314` (`limit=5 speeds=175`: `part pt-br` 3 min 8 s, `part en` 5 min 17 s, `report` 16 s;
+  o relatório juntado traz as duas linguagens, os pins e a ressalva). Falta só o primeiro run completo, na tag.
+- **Não leia os números de um run com `--limit`:** ele pega os primeiros itens da lista; no pt-BR são *de, que, do, da, em*,
+  palavras de 1 a 2 letras que o Whisper não transcreve isoladas (CER 0,91, WER 1,0 nesse run), e no en são frases
+  (CER 0,02). É efeito da amostra, não da fala; **nenhum desses números vai a documento**. No relatório completo, o WER de
+  `words` em pt-BR sai alto pelo mesmo motivo; separar palavras curtas de longas é proposta, sem aceite.
+- **Aviso do GitHub:** `checkout`, `cache`, `setup-python`, `upload-artifact` na v4 rodam em Node 20 (descontinuado, forçado
+  para Node 24). Subir de versão antes da tag é decisão do responsável.
 - **Se o completo não couber:** reduzir o corpus (decisão do responsável de 2026-11-30), declarando a redução no relatório e no
   FR-ASR-01/02; ou dividir em jobs paralelos.
 
