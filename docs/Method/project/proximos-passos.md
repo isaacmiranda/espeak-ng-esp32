@@ -46,6 +46,9 @@ atualiza este arquivo.** Última atualização: 2026-11-30, retomada conservador
 - **Actions em Node 24:** checkout v7, setup-python v7, cache v6, upload-artifact v7, download-artifact v8 (versões atuais,
   Node 24 conferido no `action.yml`). **Fica de fora:** `softprops/action-gh-release@v2` (só roda na tag, não dá para
   validar antes; a v3.0.5 usa Node 24): decisão do responsável.
+- **Fatias e actions validadas no GitHub** (run `46513476495`, `limit=5 speeds=175`): 8 partes (4 fatias x pt-br, en) de
+  1 a 2 min e a junção em 8 s, com as actions em Node 24; o relatório juntado tem as 10 linhas na ordem de uma execução única,
+  sem a chave `slice`, e a célula curtas x longas. Os números desse run não valem (mesma amostra de antes).
 - **Estudo:** descritivo, 3 grupos pequenos (sem deficiência visual, cegos, baixa visão); tamanho e triagem seguem `[DECIDIR]`.
 - **PR do typo `udc_toupper`:** autorizado ("abra"), **não aberto**: o `master` do upstream já removeu as linhas (`690ee601`,
   2026-04-23); o typo só existe na tag 1.52.0. **Mensagem ao `dfxpto-cyber`:** autorizada ("envie") e **enviada** como
