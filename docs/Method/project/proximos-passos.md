@@ -54,7 +54,15 @@ atualiza este arquivo.** Última atualização: 2026-11-30, retomada conservador
   2026-04-23); o typo só existe na tag 1.52.0. **Mensagem ao `dfxpto-cyber`:** autorizada ("envie") e **enviada** como
   issue #1 no repositório dele (https://github.com/dfxpto-cyber/eSpeak-NG-.-Esp32/issues/1), com o texto corrigido (sem nome
   inventado; o README dele já trata acentos). FR-REL-05 e FR-UPS-01 têm o ato feito; seguem sem teste no plano.
-- **Versão da primeira tag:** `v0.1.0`. **Runner:** só na hora da tag.
+- **Versão da primeira tag:** `v0.1.0`.
+- **Runner registrado em 2026-11-30 (ordem explícita do responsável, no lugar de "só na hora da tag"):** `bench-notebook-dev`,
+  efêmero, rótulo `bench-notebook`, ligado por `tools/bench/runner/register.sh` em segundo plano (PID em
+  `~/.cache/espk/runner.pid`, log em `~/.cache/espk/runner.log`; não sobrevive a reinício). **Para parar:**
+  `kill $(cat ~/.cache/espk/runner.pid); pkill -f Runner.Listener` e, se sobrar registro, apague-o em
+  Settings > Actions > Runners. **Cuidados:** só o `release.yml` (tag) usa o rótulo; uma tag **com a placa desconectada**
+  faz o `release-verify` falhar, e **com a placa ligada** ele grava nela, que é compartilhada com o AlertAlergo V3.
+  A política de aprovação de PRs de fork está em `first_time_contributors` (a `bancada.md` fala em aprovar toda
+  contribuição externa): endurecer é decisão do responsável.
 
 ## Decisão de 2026-11-30
 
