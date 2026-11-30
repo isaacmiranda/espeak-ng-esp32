@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """FR-LIC-03 (the package holds the compiled data, the sources and the script), CON-LIC-02, CON-LIC-05,
 FR-LIC-04 (the regeneration from the package's own sources gives the package's data byte for byte) and
-FR-DAT-08 (an integrator's *_listx reaches the dictionary of its language)."""
+FR-DAT-08 (an integrator's *_listx reaches the dictionary of its language), FR-REL-04 (what the package must
+not hold) and the use of the data that ships in it when ESPK_DATA_DIR is not set."""
 
 import shutil
 import subprocess
@@ -68,6 +69,25 @@ def test_the_package_has_the_data_the_sources_the_script_and_the_licences(packag
     assert not list(package.rglob("*.svg")) and not list(package.rglob("*.png")), (
         "a logo is outside the package"
     )
+
+
+def test_the_package_holds_nothing_of_the_repository_around_the_component(package):
+    """FR-REL-04: no research/, seed/, tools/bench/ or docs/ is published; the README is the component's."""
+    top = {p.name for p in package.iterdir()}
+    assert not top & {"research", "seed", "docs", "examples", "tests", "build", ".git", "scripts"}, top
+    assert not (package / "tools/bench").exists() and not list(package.rglob("bench"))
+    assert (package / "README.md").is_file() and (package / "ORIGIN.md").is_file()
+
+
+def test_the_build_uses_the_data_that_ships_in_the_package_when_the_variable_is_not_set(package):
+    """The Registry package builds with no setup: CMake falls back to the espeak-ng-data next to it, and
+    ESPK_DATA_DIR still wins (the repository's own builds, and integrators who compiled their own data)."""
+    cmake = (package / "CMakeLists.txt").read_text(encoding="utf-8")
+    env = cmake.index("if(DEFINED ENV{ESPK_DATA_DIR})")
+    fallback = cmake.index('EXISTS "${CMAKE_CURRENT_LIST_DIR}/espeak-ng-data/phondata"')
+    assert env < fallback, "the variable is looked at first"
+    assert "ENV{ESPK_DATA_DIR}" not in cmake[fallback:], "after the fallback only the resolved path is used"
+    assert (package / "espeak-ng-data/phondata").is_file(), "the data the fallback names is in the package"
 
 
 def test_regeneration_from_the_package_sources_reproduces_the_data_byte_for_byte(package, r1_bin):

@@ -3,6 +3,15 @@
 version: "0.1.0"
 description: "eSpeak NG 1.52 as a native ESP-IDF component: text to speech for ESP32 chips with PSRAM"
 url: https://github.com/isaacmiranda/espeak-ng-esp32
+repository: https://github.com/isaacmiranda/espeak-ng-esp32.git
+documentation: https://github.com/isaacmiranda/espeak-ng-esp32/blob/main/docs/UserDocumentation/User-Manual.md
+issues: https://github.com/isaacmiranda/espeak-ng-esp32/issues
+tags:
+  - tts
+  - speech
+  - espeak
+  - text-to-speech
+  - portuguese
 license: GPL-3.0-or-later
 targets:
   - esp32

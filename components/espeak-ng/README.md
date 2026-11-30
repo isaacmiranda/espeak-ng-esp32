@@ -22,8 +22,12 @@ Add the component, give the data to the build, and add a data partition. A worki
 [`examples/hello`](https://github.com/isaacmiranda/espeak-ng-esp32/tree/main/examples/hello): it synthesises one
 sentence and logs a hash of the PCM without playing it.
 
-- The build needs the compiled upstream data: `ESPK_DATA_DIR=<espeak-ng-data>` (the component builds the image and
-  checks its capacity) **or** `ESPK_IMAGE=<ready image>`.
+- The build needs the compiled upstream data. The published package ships it (`espeak-ng-data/` next to this file) and
+  uses it when nothing else is said, so a project that fetched the component needs no setup. Otherwise:
+  `ESPK_DATA_DIR=<espeak-ng-data>` (the component builds the image and checks its capacity; it wins over the
+  shipped data) **or** `ESPK_IMAGE=<ready image>`.
+- Step by step, for short pt-BR alerts: the
+  [user manual](https://github.com/isaacmiranda/espeak-ng-esp32/blob/main/docs/UserDocumentation/User-Manual.md).
 - `espk_synth()` needs at least **48 KB** of stack. From `app_main` use `espk_say()`, which runs on the component's
   own task (`CONFIG_ESPK_TASK_STACK`).
 - One synthesiser per process: the upstream engine keeps global state.

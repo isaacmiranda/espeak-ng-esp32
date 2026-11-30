@@ -37,12 +37,20 @@ if(CONFIG_ESPK_ASYNC AND CONFIG_ESPK_TASK_STACK LESS 49152)
 endif()
 
 # FR-CAP: language selection, the data image and the capacity checks, at configure time. They need the compiled
-# upstream data (the espeak-ng-data of an upstream build): ESPK_DATA_DIR names it. Without it the integrator
-# supplies a ready image (the research firmware's ESPK_IMAGE) and no capacity check runs.
+# upstream data (the espeak-ng-data of an upstream build): ESPK_DATA_DIR names it. In the published package the
+# compiled data of every language ships next to this file (scripts/package-component.sh), and it is used when
+# ESPK_DATA_DIR is not set, so a project that fetched the component from the Registry builds with no other setup.
+# Without either, the integrator supplies a ready image (the research firmware's ESPK_IMAGE) and no capacity check
+# runs.
 if(DEFINED ENV{ESPK_DATA_DIR})
+    set(_espk_data "$ENV{ESPK_DATA_DIR}")
+elseif(EXISTS "${CMAKE_CURRENT_LIST_DIR}/espeak-ng-data/phondata")
+    set(_espk_data "${CMAKE_CURRENT_LIST_DIR}/espeak-ng-data")
+endif()
+if(DEFINED _espk_data)
     idf_build_get_property(_python PYTHON)
     idf_build_get_property(_project_dir PROJECT_DIR)
-    set(_cap_args --data "$ENV{ESPK_DATA_DIR}" --languages "${CONFIG_ESPK_LANGUAGES}"
+    set(_cap_args --data "${_espk_data}" --languages "${CONFIG_ESPK_LANGUAGES}"
         --default-voice "${CONFIG_ESPK_DEFAULT_VOICE}" --budget-kb ${CONFIG_ESPK_PSRAM_BUDGET_KB}
         --warn-pct ${CONFIG_ESPK_CAPACITY_WARN_PCT}
         --out "${CMAKE_BINARY_DIR}/espeak.img" --report "${CMAKE_BINARY_DIR}/espk_capacity.json")
@@ -73,5 +81,5 @@ if(DEFINED ENV{ESPK_DATA_DIR})
     esptool_py_flash_to_partition(flash "${CONFIG_ESPK_PARTITION_LABEL}" "${CMAKE_BINARY_DIR}/espeak.img")
     # a change in the data files is a change in the image: configure again
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-                 "$ENV{ESPK_DATA_DIR}/phondata" "$ENV{ESPK_DATA_DIR}/phontab" "$ENV{ESPK_DATA_DIR}/phonindex")
+                 "${_espk_data}/phondata" "${_espk_data}/phontab" "${_espk_data}/phonindex")
 endif()
