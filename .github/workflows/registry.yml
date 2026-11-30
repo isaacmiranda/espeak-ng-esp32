@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# FR-REL-01/03/04: package components/espeak-ng/ with the compiled data and the sources of the data (the way
+# scripts/package-component.sh assembles it) and upload it to the ESP Component Registry as isaacmiranda/espeak-ng.
+# Called by release.yml for a tag `espeak-ng-vX.Y.Z`, after the journey on the board is green. By hand
+# (`workflow_dispatch`) it defaults to the STAGING registry, which is how FR-REL-03 (OD-02) is answered without
+# publishing anything real. Authentication: GitHub OIDC (a trusted uploader configured on the Registry for this
+# repository) or, if the secret IDF_COMPONENT_API_TOKEN exists, that token.
+name: registry
+on:
+  workflow_call:
+    inputs:
+      registry_url:
+        description: "registry endpoint"
+        type: string
+        default: "https://components-staging.espressif.com"
+      dry_run:
+        description: "validate the upload without creating a version"
+        type: string
+        default: "false"
+  workflow_dispatch:
+    inputs:
+      registry_url:
+        description: "registry endpoint (staging by default)"
+        type: string
+        default: "https://components-staging.espressif.com"
+      dry_run:
+        description: "validate the upload without creating a version"
+        type: string
+        default: "false"
+permissions:
+  contents: read
+jobs:
+  upload:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write # the OIDC token the upload action exchanges for a Registry session
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/espk
+          key: espk-r1-${{ hashFiles('components/espeak-ng/tools/upstream.env', 'tools/ref/pcm_script.c') }}
+      # A tag `espeak-ng-vX.Y.Z` must say the version the manifest says (FR-REL-02): the manifest is what is uploaded.
+      - name: the tag and the manifest agree
+        if: startsWith(github.ref, 'refs/tags/espeak-ng-v')
+        run: |
+          want="${GITHUB_REF_NAME#espeak-ng-v}"
+          have=$(python -c "import yaml; print(yaml.safe_load(open('components/espeak-ng/idf_component.yml'))['version'])")
+          test "$want" = "$have" || { echo "tag says $want, manifest says $have" >&2; exit 1; }
+      - name: assemble the package (the component, the data of every language, phsource/, dictsource/)
+        run: scripts/package-component.sh pkg/espeak-ng
+      - uses: espressif/upload-components-ci-action@v2
+        with:
+          namespace: isaacmiranda
+          components: "espeak-ng:pkg/espeak-ng"
+          api_token: ${{ secrets.IDF_COMPONENT_API_TOKEN }}
+          registry_url: ${{ inputs.registry_url }}
+          dry_run: ${{ inputs.dry_run }}

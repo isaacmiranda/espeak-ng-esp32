@@ -47,6 +47,17 @@ jobs:
         env:
           ESPK_ARTIFACT: ${{ github.workspace }}/artifact
         run: .venv/bin/pytest -q tests/bench --run-bench -k jrn
+  registry:
+    # FR-REL-01: only a tag `espeak-ng-vX.Y.Z`, and only after the journey on the board is green (FR-BLD-03)
+    if: startsWith(github.ref_name, 'espeak-ng-v')
+    needs: [release-verify, asr]
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/registry.yml
+    with:
+      registry_url: "https://components.espressif.com"
+    secrets: inherit
   publish:
     needs: [release-verify, asr]
     runs-on: ubuntu-24.04

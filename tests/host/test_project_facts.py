@@ -267,6 +267,25 @@ def test_every_subprocess_of_the_long_tools_has_a_timeout_and_no_inherited_stdin
     assert not bad, "subprocess.run without timeout and stdin: " + ", ".join(bad)
 
 
+def test_the_registry_upload_follows_a_green_journey_on_a_tag_and_defaults_to_staging_by_hand():
+    """FR-REL-01/03: only a tag `espeak-ng-vX.Y.Z` after the board journey; by hand, the staging registry."""
+    rel = _workflow("release.yml")["jobs"]["registry"]
+    assert rel["if"] == "startsWith(github.ref_name, 'espeak-ng-v')"
+    assert {"release-verify", "asr"} <= set(rel["needs"]), "a red journey or no ASR report: nothing published"
+    assert rel["uses"] == "./.github/workflows/registry.yml"
+    assert rel["with"]["registry_url"] == "https://components.espressif.com"
+    assert rel["permissions"]["id-token"] == "write"
+    reg = _workflow("registry.yml")
+    for trigger in ("workflow_call", "workflow_dispatch"):
+        url = reg[True][trigger]["inputs"]["registry_url"]["default"]
+        assert url == "https://components-staging.espressif.com", "a hand run must not reach production"
+    steps = reg["jobs"]["upload"]["steps"]
+    text = json.dumps(steps)
+    assert text.index("package-component.sh") < text.index("upload-components-ci-action"), "package first"
+    assert "namespace" in text and "isaacmiranda" in text and "espeak-ng:pkg/espeak-ng" in text
+    assert "idf_component.yml" in text, "the tag and the manifest version are compared (FR-REL-02)"
+
+
 def test_espk_synth_documents_the_48_kb_stack_and_the_examples_use_espk_say():
     """FR-RES-20: the header says the caller's stack must hold 48 KB; no example calls espk_synth()."""
     header = (ROOT / "components/espeak-ng/include/espk.h").read_text(encoding="utf-8")
