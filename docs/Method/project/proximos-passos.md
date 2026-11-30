@@ -122,6 +122,9 @@ Ele aceitou todas as sugestões. Viram trabalho abaixo; a FSD ainda **não** as 
 8. **Responsável — som:** se quiser a bancada falando de vez, editar `bench.yaml` (`audio.bench_sound: allowed`); o
    assistente nunca faz isso sozinho.
 
+**Semana da tag:** refazer a busca que sustenta, no README, "não há componente do eSpeak NG no Registro" e "não há estudo
+ publicado de escuta" (`docs/Ideia/pesquisa-2026-11-26/`); se mudou, ajustar o texto.
+
 **Não fazer sem ele:** `git push`, tag, registrar runner, enviar qualquer texto a terceiros, tocar som.
 Nunca afirmar inteligibilidade; nunca dizer "primeiro TTS pt-BR offline no ESP32".
 

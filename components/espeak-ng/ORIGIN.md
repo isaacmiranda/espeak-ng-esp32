@@ -12,8 +12,9 @@ This component packages **eSpeak NG** as an ESP-IDF component. The engine is not
 | Licence | GPL-3.0-or-later, with the parts under `upstream/COPYING.APACHE`, `COPYING.BSD2`, `COPYING.UCD` |
 
 The sources under `upstream/` are the tarball's, **unmodified** (the regeneration script, run again, leaves no
-`git diff`). Where the engine needed help on the ESP32 the component works around it at link time
-(`src/espk_wrap.c`, `linker.lf`), never by editing the upstream.
+`git diff`). Where the engine needed help on the ESP32 the component works around it outside the sources, never by editing the
+upstream: the upstream's own `src/include/compat` on the include path (see below) and `linker.lf`, which only moves
+the engine's `.bss` to PSRAM.
 
 The version of this component follows its own SemVer, starting at 0.1.0 (see `idf_component.yml`); the upstream
 version above is the one it packages.

@@ -62,7 +62,7 @@ dicionários (o russo, por exemplo) pedem cerca de 9,2 MB de PSRAM no pico. Esco
 
 ## Hardware de referência
 
-Waveshare ESP32-S3-RLCD-4.2 — ESP32-S3, 16 MB de flash, PSRAM, codec ES8311, alto-falante, LCD reflexivo.
+[Waveshare ESP32-S3-RLCD-4.2](https://docs.waveshare.com/ESP32-S3-RLCD-4.2) — ESP32-S3, 16 MB de flash, PSRAM, codec ES8311, alto-falante, LCD reflexivo.
 
 ## Licença
 

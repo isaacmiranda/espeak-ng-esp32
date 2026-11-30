@@ -60,7 +60,7 @@ dictionaries (Russian, for one) ask for about 9.2 MB of PSRAM at their peak. Pic
 
 ## Reference hardware
 
-[Waveshare ESP32-S3-RLCD-4.2](https://www.waveshare.com/) — ESP32-S3, 16 MB flash, PSRAM, ES8311 codec, speaker,
+[Waveshare ESP32-S3-RLCD-4.2](https://docs.waveshare.com/ESP32-S3-RLCD-4.2) — ESP32-S3, 16 MB flash, PSRAM, ES8311 codec, speaker,
 reflective LCD.
 
 ## License

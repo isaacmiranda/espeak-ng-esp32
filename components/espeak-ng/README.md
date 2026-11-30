@@ -2,7 +2,7 @@
 # espeak-ng (ESP-IDF component)
 
 eSpeak NG **1.52.0** as a native ESP-IDF component: text to speech for ESP32 chips **with PSRAM**
-(ESP32, ESP32-S2, ESP32-S3, ESP32-P4; ESP-IDF 5.5 or later). The engine's sources are the upstream's, unmodified.
+(ESP32, ESP32-S2, ESP32-S3, ESP32-P4; ESP-IDF 5.5 or later, built with 5.5.5 and 6.1.1). The engine's sources are the upstream's, unmodified.
 
 > **Not released yet.** No tagged version exists, and nothing here is a statement about intelligibility: that needs a
 > listening study with people. Project, specification and tests: <https://github.com/isaacmiranda/espeak-ng-esp32>.
