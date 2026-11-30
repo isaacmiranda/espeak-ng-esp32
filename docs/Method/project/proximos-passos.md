@@ -3,7 +3,7 @@
 Documento de **retomada**: onde o trabalho está e o que fazer a seguir, para uma sessão nova começar sem perguntar.
 A posição **derivada** (testes, requisitos, portões) está em [`testing/test-plan.yaml`](../../../testing/test-plan.yaml) e
 na [FSD](../../Functionality/FSD.md); este arquivo só aponta e lista o que o plano não diz. **Quem encerra uma sessão
-atualiza este arquivo.** Última atualização: 2026-11-27, pausa pedida pelo responsável (ele vai tocar outro projeto).
+atualiza este arquivo.** Última atualização: 2026-11-30, retomada conservadora com a placa desconectada (só host: lint, reuse, 190 testes verdes, job `asr` no release).
 
 ## Como abrir a sessão
 
@@ -99,12 +99,12 @@ Ele aceitou todas as sugestões. Viram trabalho abaixo; a FSD ainda **não** as 
 1. **Fechar a onda 1 sem ato dele:** rodar o script de lacunas (abaixo) e confirmar que só restam FR-REL-01, FR-REL-03,
    FR-REL-05 (atos dele). Conferir `reuse lint`, `ruff check`, `pytest -q tools/bench tests/host` e a suíte da placa
    (`ESPK_ARTIFACT=/tmp/fw`, silenciosa). O firmware `b3aab21` já está na placa.
-2. **Preparar o job de release para rodar completo no CI:** o ASR completo (`tools/asr/report.py`, 19 min por 6 clipes
+2. **(feito 2026-11-30: job `asr` no `release.yml`, `publish` depende dele; o R2 `--all --cli` já roda no `ci.yml`, chamado pelo release; falta só o primeiro run real na tag)** Preparar o job de release para rodar completo no CI: o ASR completo (`tools/asr/report.py`, 19 min por 6 clipes
    neste notebook, então só no runner/CI) e `tools/ref/r2.py --all --cli`. Garantir que o `release.yml` os executa e
    guarda os relatórios como artefatos; escrever o teste de fatos do CI correspondente. Não rodar localmente.
 3. **Renomear a opção `CONFIG_ESPK_UCD_WRAP`** (nome histórico, agora é o `compat`) só se o responsável quiser; é mudança
    de contrato (Kconfig, FSD §19, `sdkconfig.intact.defaults`, README do componente). Padrão: **não mexer**.
-4. **README do componente:** documentar que o `compat` vale só para as unidades do motor (o `--wrap` antigo valia para a
+4. **README do componente (não existe `components/espeak-ng/README.md`; criar ou pôr no README raiz, decisão do responsável):** documentar que o `compat` vale só para as unidades do motor (o `--wrap` antigo valia para a
    aplicação inteira; a nota sobre isso foi removida daqui).
 5. **Responsável — estudo:** preencher os `[DECIDIR]` do esqueleto do protocolo, escolher o CEP e o enquadramento
    (466/2012 ou 510/2016), definir grupos, tamanho e lista de fármacos. Depois o assistente redige TCLE e a versão final.

@@ -221,6 +221,16 @@ def test_the_hosted_ci_runs_r2_in_a_container_with_the_pinned_package_version():
     assert "tools/ref/r2.py --all --cli" in text
 
 
+def test_the_release_runs_the_full_asr_report_and_keeps_it_as_an_artifact():
+    """FR-ASR-01: every tag runs the corpus through the pinned whisper.cpp; it never runs locally."""
+    jobs = _workflow("release.yml")["jobs"]
+    text = json.dumps(jobs["asr"]["steps"])
+    assert "scripts/whisper-setup.sh" in text and "tools/asr/report.py" in text
+    assert "asr-report" in text and "if-no-files-found" in text
+    assert "asr" in jobs["publish"]["needs"], "a tag without the ASR report must not publish"
+    assert jobs["asr"]["runs-on"] == "ubuntu-24.04", "the ASR report does not run on the bench notebook"
+
+
 def test_espk_synth_documents_the_48_kb_stack_and_the_examples_use_espk_say():
     """FR-RES-20: the header says the caller's stack must hold 48 KB; no example calls espk_synth()."""
     header = (ROOT / "components/espeak-ng/include/espk.h").read_text(encoding="utf-8")
