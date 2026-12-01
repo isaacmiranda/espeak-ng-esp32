@@ -3,7 +3,7 @@
 Documento de **retomada**: onde o trabalho está e o que fazer a seguir, para uma sessão nova começar sem perguntar.
 A posição **derivada** (testes, requisitos, portões) está em [`testing/test-plan.yaml`](../../../testing/test-plan.yaml) e
 na [FSD](../../Functionality/FSD.md); este arquivo só aponta e lista o que o plano não diz. **Quem encerra uma sessão
-atualiza este arquivo.** Última atualização: 2026-12-01, sessão encerrada a pedido do responsável (ele foca em outro projeto; nada em andamento). Host: 202 testes, lint e reuse limpos; **4 commits locais sem push**; runner `bench-notebook-dev` ainda ligado no notebook.
+atualiza este arquivo.** Última atualização: 2026-12-01, sessão encerrada a pedido do responsável (ele foca em outro projeto; nada em andamento). Host: 202 testes, lint e reuse limpos; **4 commits locais sem push**; runner `bench-notebook-dev` **parado** em 2026-12-01 (offline no GitHub; religar com `tools/bench/runner/register.sh` só na hora da tag).
 
 ## Como abrir a sessão
 
@@ -13,7 +13,7 @@ atualiza este arquivo.** Última atualização: 2026-12-01, sessão encerrada a 
 3. **A placa é muda (decisão dele, 2026-11-27).** `bench.yaml` tem `audio.bench_sound: forbidden`; o driver recusa `say` sem
    `--mute`, `play` e a gravação de `espk_waveshare`. Não contorne, não edite para `allowed`. Use `--mute`, `pcm`, `synth`.
 4. Confira a árvore: `git status`, `git log --oneline -5`. **4 commits locais estão sem push** (`af76c48`, `2dd49aa`, `9f48438`, `abb7e64`; o resto está no `origin/main`);
-   `git push` só quando ele pedir. **Primeira pergunta ao retomar: "Posso fazer o push?"** O runner segue ligado (parar: ver "registrar runner" abaixo; PID em `~/.cache/espk/runner.pid`). Leia o que está na placa antes de gravar (`python -m bench wait-event dut '^ESPK boot' --timeout 15 --reset`):
+   `git push` só quando ele pedir. **Primeira pergunta ao retomar: "Posso fazer o push?"** O runner está **parado** (religar só na hora da tag: `tools/bench/runner/register.sh`). Leia o que está na placa antes de gravar (`python -m bench wait-event dut '^ESPK boot' --timeout 15 --reset`):
    deve ser o firmware de pesquisa (`espk_research`); ela é compartilhada com o AlertAlergo V3.
 5. Builds de exemplos e ESP-IDF 6.1.1 já rodaram (ver abaixo); `/tmp` é tmpfs de 512 MB e enche: testes pesados usam
    `~/.cache/espk/tmp`.
